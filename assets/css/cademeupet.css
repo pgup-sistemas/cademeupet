@@ -1879,16 +1879,15 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
 .partner-category-copy { position: relative; padding: 1rem 2.35rem 1rem 1rem; }
 .partner-category-copy > .bi { position: absolute; top: 1.05rem; right: 1rem; color: var(--cmp-primary); }
 
-.partners-directory { scroll-margin-top: 4.75rem; }
+.partners-directory {
+  scroll-margin-top: 4.75rem;
+  background: #faf8f5;
+}
 .partners-filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: end;
   gap: .75rem;
-  padding: 1rem;
-  background: var(--cmp-surface);
-  border: 1px solid var(--cmp-border);
-  border-radius: var(--cmp-radius-lg);
 }
 .partners-filters .form-label { margin-bottom: .35rem; font-weight: 600; }
 .partners-filters :is(.form-control, .form-select, .btn) { min-height: 44px; }
@@ -1897,8 +1896,34 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
   outline: 2px solid var(--cmp-navy);
   outline-offset: 3px;
 }
+.partners-directory .partner-card,
+.partners-directory .partner-card:hover {
+  background: var(--cmp-surface);
+  border: 1px solid #eee6df;
+  box-shadow: none;
+  transform: none;
+}
+.partners-directory .partner-card:hover { border-color: #dfc9b8; }
+.partners-directory .partner-card-highlight { background: #fff8ef; }
 .partners-directory .partner-card-header { flex-wrap: wrap; }
+.partners-directory .partner-card-avatar {
+  background: var(--cmp-primary-lt);
+  color: #a63717;
+  box-shadow: none;
+}
 .partners-directory .partner-card-title { overflow-wrap: anywhere; }
+.partners-directory .partner-badge { border: 0; background: #e8f5ee; color: #215d43; }
+.partners-directory .partner-badge-highlight { background: #ffedcf; color: #78410c; box-shadow: none; }
+.partners-directory .partner-card-footer { margin-top: auto; padding-top: .25rem; }
+.partners-directory .partner-profile-link {
+  padding-inline: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #a63717;
+}
+.partners-directory .partner-profile-link:hover { text-decoration: underline; }
+.partners-directory .partner-profile-link:focus-visible { outline: 2px solid var(--cmp-navy); outline-offset: 3px; }
 .partners-empty {
   padding: clamp(1.25rem, 4vw, 2.5rem);
   background: var(--cmp-surface);

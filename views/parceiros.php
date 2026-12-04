@@ -137,7 +137,7 @@ $categoriaIcones = [
                         &mdash; <a href="<?php echo BASE_URL; ?>/parceiros#lista" class="small">Limpar filtros</a>
                     </p>
                 <?php else: ?>
-                    <p class="text-muted mb-0"><?php echo $totalPerfis > 0 ? $totalPerfis . ' parceiro(s) cadastrado(s).' : 'Seja o primeiro parceiro na sua região!'; ?></p>
+                    <p class="text-muted mb-0"><?php echo $totalPerfis > 0 ? $totalPerfis . ($totalPerfis === 1 ? ' parceiro cadastrado.' : ' parceiros cadastrados.') : 'Seja o primeiro parceiro na sua região!'; ?></p>
                 <?php endif; ?>
             </div>
             <form method="GET" action="<?php echo BASE_URL; ?>/parceiros#lista" class="partners-filters mt-3" aria-label="Filtrar parceiros">
@@ -196,25 +196,29 @@ $categoriaIcones = [
                                     ?>
                                 </span>
                             </div>
-                            <div class="partner-card-body">
-                                <p class="text-muted mb-3"><?php echo sanitize(truncate((string)($p['descricao'] ?? ''), 120)); ?></p>
-                                <div class="partner-contact">
-                                    <?php if (!empty($p['telefone'])): ?>
-                                        <div class="partner-contact-item">
-                                            <i class="bi bi-telephone"></i>
-                                            <span><?php echo sanitize(formatPhone($p['telefone'])); ?></span>
-                                        </div>
+                            <?php if (trim((string)($p['descricao'] ?? '')) !== '' || !empty($p['telefone']) || !empty($p['whatsapp'])): ?>
+                                <div class="partner-card-body">
+                                    <?php if (trim((string)($p['descricao'] ?? '')) !== ''): ?>
+                                        <p class="text-muted mb-2"><?php echo sanitize(truncate((string)$p['descricao'], 120)); ?></p>
                                     <?php endif; ?>
-                                    <?php if (!empty($p['whatsapp'])): ?>
-                                        <div class="partner-contact-item">
-                                            <i class="bi bi-whatsapp"></i>
-                                            <span><?php echo sanitize(formatPhone($p['whatsapp'])); ?></span>
-                                        </div>
-                                    <?php endif; ?>
+                                    <div class="partner-contact">
+                                        <?php if (!empty($p['telefone'])): ?>
+                                            <div class="partner-contact-item">
+                                                <i class="bi bi-telephone"></i>
+                                                <span><?php echo sanitize(formatPhone($p['telefone'])); ?></span>
+                                            </div>
+                                        <?php endif; ?>
+                                        <?php if (!empty($p['whatsapp'])): ?>
+                                            <div class="partner-contact-item">
+                                                <i class="bi bi-whatsapp"></i>
+                                                <span><?php echo sanitize(formatPhone($p['whatsapp'])); ?></span>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
-                            </div>
+                            <?php endif; ?>
                             <div class="partner-card-footer">
-                                <a class="btn btn-partners-primary w-100"
+                                <a class="btn partner-profile-link"
                                    href="<?php echo BASE_URL; ?>/parceiro/<?php echo sanitize($p['slug']); ?>">
                                     Ver perfil <i class="bi bi-arrow-right ms-1"></i>
                                 </a>
