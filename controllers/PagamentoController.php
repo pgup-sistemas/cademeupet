@@ -483,41 +483,25 @@ class PagamentoController
 
     public function cancelarAssinaturaGateway(string $subscriptionId): bool
     {
-        if (empty($subscriptionId)) {
-            throw new Exception('ID da assinatura não fornecido.');
-        }
-
+        $api = $this->getApi();
+        $params = ['id' => $subscriptionId];
         try {
-            $api = $this->getApi();
-            
-            $params = ['id' => $subscriptionId];
-            $response = $api->cancelSubscription($params);
-            
-            // Verificar se o cancelamento foi bem-sucedido
-            if (isset($response['data'])) {
-                $status = strtolower((string)($response['data']['status'] ?? ''));
-                return in_array($status, ['canceled', 'cancelled', 'inactive', 'inativo']);
-            }
-            
-            // Se não houver 'data', a API pode retornar apenas status top-level
-            if (isset($response['status'])) {
-                $status = strtolower((string)$response['status']);
-                return in_array($status, ['canceled', 'cancelled', 'inactive', 'inativo']);
-            }
-            
-            return false;
-            
-        } catch (Exception $e) {
-            error_log('[PagamentoController] Erro ao cancelar assinatura: ' . $e->getMessage());
-            
-            // Se já estiver cancelada, considerar sucesso
-            if (str_contains(strtolower($e->getMessage()), 'not found') || 
-                str_contains(strtolower($e->getMessage()), 'cancelada')) {
+            $resposta = $api->cancelSubscription($params);
+            if ($this->statusAssinaturaCancelada($resposta)) {
                 return true;
             }
-            
-            throw new Exception('Erro ao cancelar assinatura no gateway: ' . $e->getMessage());
+        } catch (Exception $e) {
+            error_log('[PagamentoController] Efí não confirmou cancelamento: ' . $e->getMessage());
         }
+
+        // A resposta de cancelamento pode se perder após a Efí aplicar a operação.
+        return $this->statusAssinaturaCancelada($api->detailSubscription($params));
+    }
+
+    private function statusAssinaturaCancelada(array $resposta): bool
+    {
+        $status = strtolower((string)($resposta['data']['status'] ?? $resposta['status'] ?? ''));
+        return in_array($status, ['canceled', 'cancelled', 'inactive', 'inativo'], true);
     }
 
     public function sincronizarStatusParceiroPix(int $pagamentoId, string $txid)
@@ -533,6 +517,10 @@ class PagamentoController
             throw new Exception('Pagamento não encontrado.');
         }
 
+        if ((string)$pagamento['referencia'] !== $txid) {
+            throw new DomainException('O TXID não corresponde ao pagamento.');
+        }
+
         if (($pagamento['status'] ?? '') === 'aprovado') {
             return $pagamento;
         }
@@ -541,32 +529,7 @@ class PagamentoController
             $detail = $this->detalharCobrancaPix($txid);
             $statusCobranca = strtoupper((string)($detail['status'] ?? ''));
 
-            if ($statusCobranca === 'CONCLUIDA') {
-                $usuarioId = (int)($pagamento['usuario_id'] ?? 0);
-
-                $pagamentoModel->update((int)$pagamentoId, [
-                    'status' => 'aprovado',
-                    'aprovado_em' => date('Y-m-d H:i:s'),
-                ]);
-
-                $assinaturaModel = new ParceiroAssinatura();
-                $perfilModel = new ParceiroPerfil();
-
-                $periodicidade = (string)($pagamento['periodicidade'] ?? 'mensal');
-                $pagoAte = $periodicidade === 'anual'
-                    ? date('Y-m-d', strtotime('+1 year'))
-                    : date('Y-m-d', strtotime('+30 days'));
-                $assinaturaModel->updateForUser($usuarioId, [
-                    'status' => 'ativa',
-                    'ultimo_pagamento_em' => date('Y-m-d H:i:s'),
-                    'pago_ate' => $pagoAte,
-                    'proxima_cobranca' => $pagoAte,
-                    'metodo_pagamento' => 'gateway',
-                ]);
-
-                $perfilModel->publishForUser($usuarioId, true);
-                $perfilModel->setHighlightForUser($usuarioId, ($pagamento['plano'] ?? '') === 'destaque');
-
+            if ($statusCobranca === 'CONCLUIDA' && (new ParceiroCobrancaService())->confirmar($pagamentoId)) {
                 $adminEmail = (string)envValue('DEFAULT_ADMIN_EMAIL', 'admin@cademeupet.com.br');
                 if ($adminEmail !== '') {
                     $subject = 'Pagamento PIX confirmado (Parceiro) - Cadê Meu Pet?';

@@ -29,19 +29,6 @@ $defaultValorDestaque = (float)getConfig('parceiro_plano_destaque_mensal', '129.
 $defaultMetodoPagamento = 'pix';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // No POST, verifica se o contrato foi aceito para a combinação plano+periodicidade enviada
-    $postPlano         = in_array($_POST['plano'] ?? '', ['basico','destaque'], true) ? $_POST['plano'] : $defaultPlano;
-    $postMetodo        = in_array($_POST['metodo_pagamento'] ?? '', ['pix','cartao_avista','cartao_recorrente'], true) ? $_POST['metodo_pagamento'] : $defaultMetodoPagamento;
-    $postPeriodicidade = in_array($_POST['periodicidade'] ?? '', ['mensal','anual'], true) ? $_POST['periodicidade'] : $defaultPeriodicidade;
-    if ($postMetodo === 'pix')               $postPeriodicidade = 'anual';
-    if ($postMetodo === 'cartao_recorrente') $postPeriodicidade = 'mensal';
-
-    $contratoModel = new ParceiroContrato();
-    if (!$contratoModel->findAceiteAtivo($usuarioId, $postPlano, $postPeriodicidade)) {
-        // Ainda não aceitou — redireciona para leitura do contrato
-        redirect('/parceiro/contrato?plano=' . urlencode($postPlano) . '&periodicidade=' . urlencode($postPeriodicidade) . '&metodo=' . urlencode($postMetodo));
-    }
-
     if (!validateCSRFToken($_POST['csrf_token'] ?? '')) {
         setFlashMessage('Falha na validação do formulário. Recarregue e tente novamente.', MSG_ERROR);
         redirect('/parceiro/pagamento');
@@ -75,29 +62,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $periodicidade = 'mensal';
     }
 
-    $valorMensalPlano = $plano === 'destaque' ? $defaultValorDestaque : $defaultValorBasico;
-    $valor = $periodicidade === 'anual' ? ($valorMensalPlano * 12) : $valorMensalPlano;
+    $aceite = (new ParceiroContrato())->findAceiteAtivo($usuarioId, $plano, $periodicidade);
+    if (!$aceite) {
+        redirect('/parceiro/contrato?plano=' . urlencode($plano) . '&periodicidade=' . urlencode($periodicidade) . '&metodo=' . urlencode($metodoPagamento));
+    }
 
+    $valorMensalPlano = (float)$aceite['valor_mensal'];
+    $valor = $periodicidade === 'anual' ? $valorMensalPlano * 12 : $valorMensalPlano;
+
+    $db = getDB();
     try {
-        $pagamentoModel->closePendingForUser($usuarioId);
+        $db->beginTransaction();
+        $assinaturaAtual = $db->fetchOne('SELECT * FROM parceiro_assinaturas WHERE usuario_id = ? FOR UPDATE', [$usuarioId]);
+        if (!$assinaturaAtual) {
+            throw new DomainException('A assinatura do parceiro ainda não foi criada. Entre em contato com o suporte.');
+        }
+        if ($assinaturaAtual['status'] !== 'cancelada' && !empty($assinaturaAtual['efi_subscription_id'])) {
+            throw new DomainException('Já existe uma assinatura recorrente. Cancele a recorrência antes de iniciar outro pagamento.');
+        }
 
-        if (!$assinatura) {
-            $assinaturaModel->create([
-                'usuario_id' => $usuarioId,
-                'plano' => $plano,
-                'periodicidade' => $periodicidade,
-                'valor_mensal' => $valorMensalPlano,
-                'status' => 'pendente_pagamento',
-                'metodo_pagamento' => 'gateway',
-            ]);
-        } else {
-            $assinaturaModel->updateForUser($usuarioId, [
-                'plano' => $plano,
-                'periodicidade' => $periodicidade,
-                'valor_mensal' => $valorMensalPlano,
-                'status' => ($assinatura['status'] === 'ativa') ? 'ativa' : 'pendente_pagamento',
-                'metodo_pagamento' => 'gateway',
-            ]);
+        $recorrenciaPendente = $db->fetchOne(
+            "SELECT id, payment_url, plano FROM parceiro_pagamentos
+             WHERE usuario_id = ? AND gateway_tipo = 'cartao_recorrente' AND status = 'pendente'
+             ORDER BY id DESC LIMIT 1",
+            [$usuarioId]
+        );
+        if ($recorrenciaPendente) {
+            if ($metodoPagamento === 'cartao_recorrente' && $recorrenciaPendente['plano'] === $plano && !empty($recorrenciaPendente['payment_url'])) {
+                $db->commit();
+                redirect('/parceiro-abrir-pagamento.php?id=' . (int)$recorrenciaPendente['id']);
+            }
+            throw new DomainException('Já existe uma tentativa de pagamento recorrente. Consulte o painel ou contate o suporte.');
         }
 
         $pagamentoId = $pagamentoModel->create([
@@ -108,7 +103,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'valor' => $valor,
             'metodo' => 'gateway',
             'status' => 'pendente',
+            'contrato_aceite_id' => (int)$aceite['id'],
         ]);
+        $db->commit();
 
         $pagamentoController = new PagamentoController();
 
@@ -164,13 +161,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         throw new Exception('Não foi possível gerar o link de pagamento.');
     } catch (Throwable $e) {
-        error_log('[Parceiro Pagamento] enviar: ' . $e->getMessage());
-
-        $msg = 'Erro ao iniciar pagamento. Verifique as credenciais da Efí e tente novamente.';
-        if (defined('APP_ENV') && APP_ENV !== 'production') {
-            $msg .= ' Detalhe: ' . $e->getMessage();
+        if ($db->getConnection()->inTransaction()) {
+            $db->rollback();
         }
-
+        error_log('[Parceiro Pagamento] enviar: ' . $e->getMessage());
+        $msg = $e instanceof DomainException ? $e->getMessage() : 'Não foi possível iniciar o pagamento. Tente novamente ou contate o suporte.';
         setFlashMessage($msg, MSG_ERROR);
         redirect('/parceiro/pagamento');
     }

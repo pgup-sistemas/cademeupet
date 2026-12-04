@@ -124,16 +124,4 @@ class ParceiroAssinatura
         return (int)($row['total'] ?? 0);
     }
 
-    public function cancelar(int $usuarioId, string $canceladaEm = ''): void
-    {
-        if ($canceladaEm === '') {
-            $canceladaEm = date('Y-m-d H:i:s');
-        }
-        $this->db->update(
-            'parceiro_assinaturas',
-            ['status' => 'cancelada', 'cancelada_em' => $canceladaEm],
-            'usuario_id = ?',
-            [$usuarioId]
-        );
-    }
 }

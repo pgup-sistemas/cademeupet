@@ -54,7 +54,7 @@ class AnuncioController
         $parceiroPerfilId = null;
         if (!empty($data['publicar_como_empresa'])) {
             $perfil = $this->parceiroPerfilModel->findByUserId($userId);
-            if ($perfil && !empty($perfil['publicado'])) {
+            if ($perfil && $this->parceiroPerfilModel->findBySlug($perfil['slug'])) {
                 $parceiroPerfilId = (int)$perfil['id'];
             }
         }

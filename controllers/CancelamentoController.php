@@ -28,69 +28,32 @@ class CancelamentoController
         }
 
         try {
-            // Iniciar transação
-            $this->db->beginTransaction();
-
-            // Buscar assinatura atual
-            $assinaturaModel = new ParceiroAssinatura();
-            $assinatura = $assinaturaModel->findByUserId($usuarioId);
-
-            if (!$assinatura || $assinatura['status'] !== 'ativa') {
-                throw new Exception('Assinatura não encontrada ou já cancelada.');
-            }
-
-            // Cancelar no gateway Efí se tiver subscription_id
-            $gatewayCancelado = false;
-            if (!empty($assinatura['efi_subscription_id'])) {
-                $gatewayCancelado = $this->cancelarAssinaturaGateway($assinatura['efi_subscription_id']);
-            }
-
-            // Atualizar status da assinatura
-            $assinaturaModel->updateForUser($usuarioId, [
-                'status' => 'cancelada',
-                'cancelada_em' => date('Y-m-d H:i:s'),
-                'motivo_cancelamento' => sanitize($motivo),
-                'cancelamento_gateway' => $gatewayCancelado ? 'sucesso' : 'manual'
-            ]);
-
-            // Despublicar perfil
-            $perfilModel = new ParceiroPerfil();
-            $perfilModel->publishForUser($usuarioId, false);
-
-            // Registrar log de auditoria
-            $this->registrarLogCancelamento([
-                'usuario_id' => $usuarioId,
-                'tipo' => 'assinatura_parceiro',
-                'motivo' => sanitize($motivo),
-                'gateway_response' => $gatewayCancelado ? 'success' : 'manual',
-                'responsavel' => 'usuario',
-                'ip_address' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
-            ]);
-
-            // Enviar notificação
-            $this->enviarNotificacaoCancelamento($usuarioId, 'assinatura', $motivo);
-
-            $this->db->commit();
-
-            return [
-                'success' => true,
-                'message' => 'Assinatura cancelada com sucesso.',
-                'data' => [
-                    'cancelado_em' => date('Y-m-d H:i:s'),
-                    'gateway_cancelado' => $gatewayCancelado,
-                    'perfil_despublicado' => true
-                ]
-            ];
-
-        } catch (Exception $e) {
-            $this->db->rollback();
+            $resultado = (new ParceiroCobrancaService($this->db))->cancelar(
+                $usuarioId,
+                sanitize($motivo),
+                'usuario',
+                fn(string $id): bool => $this->pagamentoController->cancelarAssinaturaGateway($id)
+            );
+        } catch (Throwable $e) {
             error_log('[CancelamentoController] Erro ao cancelar assinatura: ' . $e->getMessage());
-            
-            return [
-                'success' => false, 
-                'errors' => ['Erro ao processar cancelamento. Tente novamente ou contate o suporte.']
-            ];
+            return ['success' => false, 'errors' => [
+                $e instanceof DomainException ? $e->getMessage() : 'Erro ao processar cancelamento. Tente novamente ou contate o suporte.',
+            ]];
         }
+
+        if ($resultado['alterada']) {
+            $this->enviarNotificacaoCancelamento($usuarioId, 'assinatura', $motivo);
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Assinatura cancelada com sucesso.',
+            'data' => [
+                'cancelado_em' => date('Y-m-d H:i:s'),
+                'gateway_cancelado' => $resultado['gateway_cancelado'],
+                'perfil_despublicado' => true,
+            ],
+        ];
     }
 
     /**

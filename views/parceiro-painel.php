@@ -18,7 +18,8 @@ $assinatura = $assinaturaModel->findByUserId($usuarioId);
 
 $etapaInscricaoOk = $inscricao && $inscricao['status'] === 'aprovada';
 $etapaPerfilOk = $perfil && !empty($perfil['nome_fantasia']) && !empty($perfil['categoria']) && !empty($perfil['cidade']) && !empty($perfil['estado']);
-$etapaPagamentoOk = $assinatura && ($assinatura['status'] ?? '') === 'ativa';
+$etapaPagamentoOk = $assinatura && $assinatura['status'] === 'ativa'
+    && (empty($assinatura['pago_ate']) || $assinatura['pago_ate'] >= date('Y-m-d'));
 
 $solicitacoesTriagem = [];
 if ($perfil && ($perfil['categoria'] ?? '') === 'clinica') {
@@ -206,7 +207,7 @@ include __DIR__ . '/../includes/header.php';
                 <div class="alert alert-warning">
                     <strong>Atenção!</strong> Ao cancelar sua assinatura:
                     <ul class="mb-0 mt-2">
-                        <li>Seu perfil será despublicado em até 24 horas</li>
+                        <li>Seu perfil será despublicado após a confirmação do cancelamento</li>
                         <li>Você perderá o destaque na listagem</li>
                         <li>Não haverá mais cobranças futuras</li>
                     </ul>

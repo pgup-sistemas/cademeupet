@@ -193,40 +193,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($acao === 'aprovar_pagamento') {
         $id = (int)($_POST['id'] ?? 0);
         try {
-            $db->beginTransaction();
-            $registro = $db->fetchOne('SELECT status FROM parceiro_pagamentos WHERE id = ? FOR UPDATE', [$id]);
-            if (!$registro || $registro['status'] !== 'pendente') {
-                throw new DomainException('Apenas pagamentos pendentes podem ser aprovados.');
+            if (!(new ParceiroCobrancaService())->confirmar($id, $adminId)) {
+                throw new DomainException('O pagamento já foi processado, ou pertence a uma assinatura cancelada.');
             }
             $pagamento = $pagamentoModel->findById($id);
-
             $usuarioId = (int)$pagamento['usuario_id'];
-            $inscricao = $inscricaoModel->findByUserId($usuarioId);
-            $assinatura = $assinaturaModel->findByUserId($usuarioId);
             $perfil = $perfilModel->findByUserId($usuarioId);
-            if (!$inscricao || $inscricao['status'] !== 'aprovada' || !$assinatura || !$perfil) {
-                throw new DomainException('O parceiro precisa de inscrição aprovada, perfil e assinatura antes da aprovação do pagamento.');
-            }
-
-            $pagamentoModel->approve($id, $adminId);
-
-            $periodicidade = (string)($pagamento['periodicidade'] ?? 'mensal');
-            $pagoAte = $periodicidade === 'anual'
-                ? date('Y-m-d', strtotime('+1 year'))
-                : date('Y-m-d', strtotime('+30 days'));
-            $assinaturaModel->updateForUser($usuarioId, [
-                'status' => 'ativa',
-                'plano' => $pagamento['plano'],
-                'periodicidade' => $periodicidade,
-                'ultimo_pagamento_em' => date('Y-m-d H:i:s'),
-                'pago_ate' => $pagoAte,
-                'proxima_cobranca' => $pagoAte,
-            ]);
-
-            $perfilModel->publishForUser($usuarioId, true);
-            $perfilModel->setHighlightForUser($usuarioId, ($pagamento['plano'] ?? '') === 'destaque');
-            $db->commit();
-
             $usuario = $usuarioModel->findById($usuarioId);
             $email = (string)($usuario['email'] ?? '');
 
@@ -296,24 +268,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('/admin/parceiros?tab=assinaturas');
             }
 
-            // Cancela no gateway se for recorrente com subscription_id
-            $subscriptionId = (string)($assinatura['efi_subscription_id'] ?? '');
-            if ($subscriptionId !== '' && $subscriptionId !== '0') {
-                // Tenta cancelar na EFI; ignora erro se já estiver cancelada
-                try {
-                    $pagamentoController = new PagamentoController();
-                    $pagamentoController->cancelarAssinaturaGateway($subscriptionId);
-                } catch (Exception $eGateway) {
-                    error_log('[Admin Parceiros] cancelar_assinatura gateway: ' . $eGateway->getMessage());
-                    // Continua: cancela localmente mesmo se o gateway falhar
-                }
+            $cancelamento = (new ParceiroCobrancaService())->cancelar(
+                $usuarioIdAlvo,
+                'Cancelamento solicitado pelo administrador',
+                'admin',
+                fn(string $id): bool => (new PagamentoController())->cancelarAssinaturaGateway($id)
+            );
+            if (!$cancelamento['alterada']) {
+                setFlashMessage('A assinatura já está cancelada.', MSG_INFO);
+                redirect('/admin/parceiros?tab=assinaturas');
             }
-
-            // Cancela localmente
-            $assinaturaModel->cancelar($usuarioIdAlvo);
-
-            // Despublica o perfil imediatamente
-            $perfilModel->publishForUser($usuarioIdAlvo, false);
 
             // Notifica o parceiro
             $usuario = $usuarioModel->findById($usuarioIdAlvo);
@@ -338,7 +302,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/admin/parceiros?tab=assinaturas');
         } catch (Throwable $e) {
             error_log('[Admin Parceiros] cancelar_assinatura: ' . $e->getMessage());
-            setFlashMessage('Erro ao cancelar assinatura: ' . $e->getMessage(), MSG_ERROR);
+            $mensagem = $e instanceof DomainException ? $e->getMessage() : 'Não foi possível confirmar o cancelamento. Tente novamente.';
+            setFlashMessage($mensagem, MSG_ERROR);
             redirect('/admin/parceiros?tab=assinaturas');
         }
     }
@@ -665,6 +630,17 @@ include __DIR__ . '/../includes/header.php';
         <div class="card shadow-sm border-0">
             <div class="card-body p-4">
                 <h2 class="h6 fw-bold mb-3">Pagamentos pendentes</h2>
+                <?php $conciliacao = $pagamentoModel->pendentesDeConciliacao(); ?>
+                <?php if ($conciliacao): ?>
+                    <div class="alert alert-warning">
+                        <strong>Pagamentos recebidos que precisam de conciliação</strong>
+                        <ul class="mb-0">
+                            <?php foreach ($conciliacao as $recebido): ?>
+                                <li>#<?php echo (int)$recebido['id']; ?> · <?php echo sanitize($recebido['usuario_nome']); ?> · <?php echo formatMoney((float)$recebido['valor']); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
                 <?php if (empty($pagamentosPendentes)): ?>
                     <div class="text-muted">Nenhum pagamento pendente.</div>
                 <?php else: ?>
@@ -690,12 +666,16 @@ include __DIR__ . '/../includes/header.php';
                                         <td><?php echo formatMoney((float)$p['valor']); ?></td>
                                         <td class="text-muted small"><?php echo sanitize((string)($p['referencia'] ?? '')); ?></td>
                                         <td class="text-end">
+                                            <?php if ($p['metodo'] === 'pix_manual'): ?>
                                             <form method="POST" class="d-inline">
                                                 <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                                                 <input type="hidden" name="acao" value="aprovar_pagamento">
                                                 <input type="hidden" name="id" value="<?php echo (int)$p['id']; ?>">
                                                 <button class="btn btn-sm btn-success" type="submit">Aprovar</button>
                                             </form>
+                                            <?php else: ?>
+                                                <span class="text-muted small">Aguardando Efí</span>
+                                            <?php endif; ?>
                                             <form method="POST" class="d-inline">
                                                 <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                                                 <input type="hidden" name="acao" value="recusar_pagamento">
@@ -778,7 +758,9 @@ include __DIR__ . '/../includes/header.php';
                                     $si = $statusAssinaturaLabel[$a['status']] ?? ['label' => $a['status'], 'badge' => 'secondary'];
                                     $temRecorrente = !empty($a['pagamento_subscription_id']) || !empty($a['efi_subscription_id']);
                                     $subscriptionId = !empty($a['efi_subscription_id']) ? (string)$a['efi_subscription_id'] : (string)($a['pagamento_subscription_id'] ?? '');
-                                    $podecancelar = in_array($a['status'], ['ativa', 'pendente_pagamento', 'suspensa'], true);
+                                    $reconciliarCancelamento = $a['status'] === 'cancelada' && !empty($a['efi_subscription_id'])
+                                        && $a['cancelamento_gateway'] !== 'sucesso';
+                                    $podecancelar = $reconciliarCancelamento || in_array($a['status'], ['ativa', 'pendente_pagamento', 'suspensa'], true);
                                     $gateway = $gatewayLabel[$a['gateway_tipo'] ?? ''] ?? ($metodoLabel[$a['metodo_pagamento']] ?? '—');
                                 ?>
                                 <tr class="<?php echo $a['status'] === 'cancelada' ? 'text-muted' : ''; ?>">
@@ -815,7 +797,7 @@ include __DIR__ . '/../includes/header.php';
                                         <?php endif; ?>
                                     </td>
                                     <td class="text-end" style="white-space:nowrap;">
-                                        <?php if (in_array($a['status'], ['ativa', 'pendente_pagamento', 'suspensa'], true)): ?>
+                                        <?php if ($podecancelar): ?>
                                         <form method="POST"
                                               class="d-inline"
                                               onsubmit="return confirm('Cancelar assinatura de <?php echo addslashes(sanitize((string)($a['usuario_nome'] ?? ''))); ?>?\n\nIsso irá:\n• Interromper cobranças futuras na EFI\n• Despublicar o perfil imediatamente\n• Notificar o parceiro por e-mail')">
@@ -823,7 +805,7 @@ include __DIR__ . '/../includes/header.php';
                                             <input type="hidden" name="acao" value="cancelar_assinatura">
                                             <input type="hidden" name="usuario_id" value="<?php echo (int)$a['usuario_id']; ?>">
                                             <button class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" type="submit">
-                                                <i class="bi bi-x-circle"></i> Cancelar
+                                                <i class="bi bi-x-circle"></i> <?php echo $reconciliarCancelamento ? 'Confirmar na Efí' : 'Cancelar'; ?>
                                             </button>
                                         </form>
                                         <?php else: ?>

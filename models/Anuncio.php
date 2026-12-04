@@ -155,7 +155,7 @@ class Anuncio
                     pp.slug AS parceiro_slug,
                     pp.logo AS parceiro_logo,
                     pp.verificado AS parceiro_verificado";
-    private const JOIN_PARCEIRO = 'LEFT JOIN parceiro_perfis pp ON a.parceiro_perfil_id = pp.id';
+    private const JOIN_PARCEIRO = 'LEFT JOIN parceiro_perfis pp ON a.parceiro_perfil_id = pp.id AND ' . ParceiroPerfil::FILTRO_PUBLICO;
 
     public function findById(int $id)
     {

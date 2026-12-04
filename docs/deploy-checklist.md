@@ -45,6 +45,13 @@
 - [ ] Confirmar `EFI_CERTIFICATE_PATH` no `.env` aponta para o arquivo certo (o nome de arquivo antigo era `producao-573055-petfinder.pem`; não depender mais desse nome)
 - [ ] Se for CNPJ/conta diferente: criar aplicação nova na Efí do zero
 
+### Assinaturas de parceiros
+
+- [ ] Aplicar o migrador antes de liberar o checkout. Novas cobranças guardam o aceite do contrato, e lançamentos antigos permanecem com o vínculo em branco.
+- [ ] Validar Pix, cartão à vista e recorrência na Efí de homologação. Repetir a mesma notificação, confirmar uma nova cobrança recorrente e simular falha de cancelamento.
+- [ ] Conferir no admin os pagamentos recebidos que aguardam conciliação. Quando uma cobrança chega depois do cancelamento, o valor é registrado sem republicar o perfil.
+- [ ] Confirmar que o diretório exibe apenas perfis publicados com assinatura ativa e dentro da vigência. Vínculos de CRMV e acesso ao histórico clínico são administrados pela clínica independentemente da publicação comercial.
+
 ## 5. Resend (e-mail transacional)
 
 - [ ] Verificar domínio novo em resend.com (gera SPF/DKIM/DMARC)

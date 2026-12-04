@@ -2,6 +2,12 @@
 
 class ParceiroPerfil
 {
+    public const FILTRO_PUBLICO = "pp.publicado = 1 AND EXISTS (
+        SELECT 1 FROM parceiro_assinaturas assinatura_publica
+        WHERE assinatura_publica.usuario_id = pp.usuario_id AND assinatura_publica.status = 'ativa'
+          AND (assinatura_publica.pago_ate IS NULL OR assinatura_publica.pago_ate >= CURRENT_DATE)
+    )";
+
     private $db;
 
     public function __construct($db = null)
@@ -20,8 +26,7 @@ class ParceiroPerfil
             'SELECT pp.*, u.email as usuario_email
              FROM parceiro_perfis pp
              JOIN usuarios u ON u.id = pp.usuario_id
-             WHERE pp.slug = ? AND pp.publicado = 1
-             LIMIT 1',
+             WHERE pp.slug = ? AND ' . self::FILTRO_PUBLICO . ' LIMIT 1',
             [$slug]
         );
     }
@@ -57,7 +62,7 @@ class ParceiroPerfil
 
     private function buildPublicFilter(?string $cidade, ?string $categoria): array
     {
-        $where = ['pp.publicado = 1'];
+        $where = [self::FILTRO_PUBLICO];
         $params = [];
 
         if ($cidade !== null && trim($cidade) !== '') {

@@ -14,18 +14,12 @@ class ParceiroPagamento
         return $this->db->insert('parceiro_pagamentos', $data);
     }
 
-    public function closePendingForUser(int $usuarioId): void
+    public function pendentesDeConciliacao(): array
     {
-        $usuarioId = (int)$usuarioId;
-        if ($usuarioId <= 0) {
-            return;
-        }
-
-        $this->db->query(
-            "UPDATE parceiro_pagamentos
-             SET status = 'recusado', recusado_em = ?
-             WHERE usuario_id = ? AND status = 'pendente'",
-            [date('Y-m-d H:i:s'), $usuarioId]
+        return $this->db->fetchAll(
+            'SELECT p.id, p.valor, u.nome AS usuario_nome FROM parceiro_pagamentos p
+             JOIN usuarios u ON u.id = p.usuario_id
+             WHERE p.conciliacao_pendente = 1 ORDER BY p.aprovado_em DESC, p.id DESC LIMIT 20'
         );
     }
 
@@ -82,7 +76,7 @@ class ParceiroPagamento
              FROM parceiro_pagamentos p
              JOIN usuarios u ON u.id = p.usuario_id
              WHERE p.efi_subscription_id = ?
-             ORDER BY p.data_criacao DESC
+             ORDER BY p.data_criacao DESC, p.id DESC
              LIMIT 1',
             [$subscriptionId]
         );
@@ -235,20 +229,6 @@ class ParceiroPagamento
         $sql .= ' ORDER BY p.data_criacao DESC LIMIT ' . $limit . ' OFFSET ' . $offset;
 
         return $this->db->fetchAll($sql, $params);
-    }
-
-    public function approve(int $pagamentoId, int $adminId): void
-    {
-        $this->db->update(
-            'parceiro_pagamentos',
-            [
-                'status' => 'aprovado',
-                'aprovado_em' => date('Y-m-d H:i:s'),
-                'aprovado_por' => $adminId,
-            ],
-            'id = ?',
-            [$pagamentoId]
-        );
     }
 
     public function reject(int $pagamentoId, int $adminId): bool

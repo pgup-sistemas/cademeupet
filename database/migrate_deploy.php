@@ -85,7 +85,7 @@ out("");
 try {
     $db = getDB();
     $passo = 0;
-    $totalPassos = 40;
+    $totalPassos = 41;
 
     // ── 1. cancelamentos_log ────────────────────────────────────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela cancelamentos_log");
@@ -959,6 +959,25 @@ try {
     } else {
         $db->query("ALTER TABLE `anuncios` ADD CONSTRAINT `fk_anuncio_parceiro` FOREIGN KEY (`parceiro_perfil_id`) REFERENCES `parceiro_perfis` (`id`) ON DELETE SET NULL");
         out("  fk_anuncio_parceiro criada.");
+    }
+    out("");
+
+    out("[" . (++$passo) . "/$totalPassos] Vínculo do pagamento com o aceite do contrato");
+    if (!columnExists($db, 'parceiro_pagamentos', 'contrato_aceite_id')) {
+        $db->query("ALTER TABLE `parceiro_pagamentos` ADD COLUMN `contrato_aceite_id` int(11) DEFAULT NULL");
+    }
+    if (!columnExists($db, 'parceiro_pagamentos', 'conciliacao_pendente')) {
+        $db->query("ALTER TABLE `parceiro_pagamentos` ADD COLUMN `conciliacao_pendente` tinyint(1) NOT NULL DEFAULT 0");
+    }
+    $fkAceite = $db->fetchOne(
+        "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'parceiro_pagamentos'
+           AND CONSTRAINT_NAME = 'fk_parceiro_pagamento_aceite' AND CONSTRAINT_TYPE = 'FOREIGN KEY'"
+    );
+    if (!$fkAceite) {
+        $db->query("ALTER TABLE `parceiro_pagamentos`
+            ADD CONSTRAINT `fk_parceiro_pagamento_aceite` FOREIGN KEY (`contrato_aceite_id`)
+            REFERENCES `parceiro_contratos_aceites` (`id`) ON DELETE SET NULL");
     }
     out("");
 

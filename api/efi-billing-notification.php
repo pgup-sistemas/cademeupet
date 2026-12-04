@@ -136,62 +136,22 @@ try {
 
     error_log('[efi-billing-notification] Event Type: ' . $statusEventType . ', Status Type: ' . ($ultimo['status']['type'] ?? 'N/A'));
 
-    // Verificar se é webhook de assinatura
-    $isSubscriptionEvent = !empty($subscriptionId) && (
-        strpos($statusEventType, 'SUBSCRIPTION') !== false ||
-        strpos($statusEventType, 'BILL') !== false ||
-        !empty($subscriptionId)
-    );
-
-    if ($novoStatus && !empty($pagamento)) {
-        $update = [];
-        if (!empty($chargeId)) {
-            $update['efi_charge_id'] = (string)$chargeId;
+    if ($novoStatus === 'aprovado' && $pagamento) {
+        // Um evento só de assinatura não identifica uma cobrança de renovação.
+        if (!empty($chargeId) || empty($subscriptionId)) {
+            (new ParceiroCobrancaService())->confirmar(
+                (int)$pagamento['id'],
+                null,
+                $chargeId ? (string)$chargeId : null,
+                $subscriptionId ? (string)$subscriptionId : null
+            );
         }
-        if (!empty($subscriptionId)) {
-            $update['efi_subscription_id'] = (string)$subscriptionId;
-        }
-
-        if (($pagamento['status'] ?? '') !== $novoStatus) {
-            $update['status'] = $novoStatus;
-            if ($novoStatus === 'aprovado') {
-                $update['aprovado_em'] = date('Y-m-d H:i:s');
-            } elseif ($novoStatus === 'recusado') {
-                $update['recusado_em'] = date('Y-m-d H:i:s');
-            }
-        }
-
-        if (!empty($update)) {
-            $parceiroPagamentoModel->update((int)$pagamento['id'], $update);
-            error_log('[efi-billing-notification] Pagamento parceiro atualizado: ' . json_encode($update));
-        }
-
-        // Se aprovado, atualizar assinatura
-        if ($novoStatus === 'aprovado') {
-            $assinaturaModel = new ParceiroAssinatura();
-            $perfilModel = new ParceiroPerfil();
-
-            $usuarioId = (int)($pagamento['usuario_id'] ?? 0);
-            $periodicidade = (string)($pagamento['periodicidade'] ?? 'mensal');
-            $pagoAte = $periodicidade === 'anual'
-                ? date('Y-m-d', strtotime('+1 year'))
-                : date('Y-m-d', strtotime('+30 days'));
-
-            $assinaturaUpdate = [
-                'status' => 'ativa',
-                'ultimo_pagamento_em' => date('Y-m-d H:i:s'),
-                'pago_ate' => $pagoAte,
-                'proxima_cobranca' => $pagoAte,
-                'metodo_pagamento' => 'gateway',
-            ];
-            if (!empty($subscriptionId)) {
-                $assinaturaUpdate['efi_subscription_id'] = (int)$subscriptionId;
-            }
-            $assinaturaModel->updateForUser($usuarioId, $assinaturaUpdate);
-
-            $perfilModel->publishForUser($usuarioId, true);
-            $perfilModel->setHighlightForUser($usuarioId, ($pagamento['plano'] ?? '') === 'destaque');
-        }
+    } elseif ($novoStatus === 'recusado' && $pagamento && !empty($chargeId)
+        && (string)$pagamento['efi_charge_id'] === (string)$chargeId) {
+        getDB()->update('parceiro_pagamentos', [
+            'status' => 'recusado',
+            'recusado_em' => date('Y-m-d H:i:s'),
+        ], 'id = ? AND status = ?', [(int)$pagamento['id'], 'pendente']);
     }
 
     // ========================

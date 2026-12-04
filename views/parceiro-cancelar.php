@@ -77,7 +77,7 @@ include __DIR__ . '/../includes/header.php';
                         <div>
                             <strong>Atenção:</strong> Ao cancelar sua assinatura:
                             <ul class="mb-0 mt-2 small">
-                                <li>Seu perfil será despublicado em até 24 horas</li>
+                                <li>Seu perfil será despublicado após a confirmação do cancelamento</li>
                                 <li>Você perderá o destaque na listagem</li>
                                 <li>Não haverá mais cobranças futuras</li>
                                 <li>Seus dados serão mantidos por 90 dias</li>
