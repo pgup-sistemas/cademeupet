@@ -575,16 +575,6 @@ body {
     color: white;
 }
 
-.partners-cta-home {
-    background: linear-gradient(135deg, var(--cmp-navy, #1E293B) 0%, var(--cmp-dark, #0F172A) 100%);
-    color: white;
-}
-
-.partners-cta-home .btn {
-    border-radius: var(--radius-lg);
-    font-weight: 700;
-}
-
 /* ═══════════════════════════════════════════════ */
 /* BOTÕES — tamanhos base; cores gerenciadas por  */
 /*           cademeupet.css                       */

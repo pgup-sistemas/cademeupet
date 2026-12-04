@@ -265,70 +265,43 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </section>
 
-<!-- Parceiros CTA (discreto) -->
-<div class="partners-cta-home py-4">
+<section class="home-offers" aria-labelledby="home-offers-title">
     <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h3 class="fw-bold mb-2"><i class="fa-solid fa-paw"></i> Serviços Pet na sua região</h3>
-                <p class="mb-0">
-                    Conheça empresas parceiras (pet shops, clínicas, hotéis, adestradores) e ajude a manter o Cadê Meu Pet? sustentável.
-                </p>
-            </div>
-            <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                <a href="<?php echo BASE_URL; ?>/parceiros" class="btn btn-light btn-lg">
-                    Ver Parceiros
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
+        <h2 id="home-offers-title" class="h3 mb-4">Mais para você e seu pet</h2>
 
-<!-- Pet Love CTA -->
-<div class="py-5" style="background:linear-gradient(135deg,#fff0f5,#ffe8f5);">
-    <div class="container">
-        <div class="row align-items-center g-4">
-            <div class="col-md-7">
-                <h2 class="fw-bold mb-2">
-                    <i class="fa-solid fa-heart me-2" style="color:#e5499a;"></i>Encontre um par para o seu pet
-                </h2>
-                <p class="mb-0 text-muted">
-                    No <strong>Pet Love</strong> você encontra pets compatíveis para cruzamento — filtrados por espécie, raça, porte e proximidade.
-                    Criação responsável e com acompanhamento veterinário.
-                </p>
-            </div>
-            <div class="col-md-5 text-md-end">
-                <a href="<?php echo BASE_URL; ?>/petlove" class="btn btn-lg fw-semibold me-2"
-                   style="background:#e5499a;color:#fff;border-color:#e5499a;">
-                    <i class="fa-solid fa-heart me-2"></i>Explorar Pet Love
+        <div class="home-offers-grid">
+            <article class="home-offer">
+                <span class="home-offer-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
+                <div>
+                    <h3>Serviços pet na sua região</h3>
+                    <p>Encontre clínicas, pet shops, hotéis e adestradores parceiros.</p>
+                </div>
+                <a href="<?php echo BASE_URL; ?>/parceiros" class="btn home-browse-link">
+                    Ver parceiros <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
-                <a href="<?php echo BASE_URL; ?>/petlove/novo" class="btn btn-outline-secondary btn-lg">
-                    <i class="fa-solid fa-plus me-1"></i>Cadastrar pet
+            </article>
+            <article class="home-offer home-offer-petlove">
+                <span class="home-offer-icon" aria-hidden="true"><i class="bi bi-heart"></i></span>
+                <div>
+                    <h3>Pet Love</h3>
+                    <p>Encontre um par compatível para o seu pet e conheça as orientações para criação responsável.</p>
+                </div>
+                <a href="<?php echo BASE_URL; ?>/petlove" class="btn home-browse-link">
+                    Explorar Pet Love <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
-            </div>
+            </article>
         </div>
-    </div>
-</div>
 
-<!-- Doações CTA -->
-<div class="cta-section">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h2 class="fw-bold mb-3"><i class="fa-solid fa-heart me-2"></i>Ajude a Manter o Cadê Meu Pet? Gratuito</h2>
-                <p class="mb-0 opacity-90">
-                    Com sua doação, mantemos o sistema funcionando e ajudamos
-                    mais pets a reencontrar suas famílias. Qualquer valor ajuda!
-                </p>
+        <section class="home-support" aria-labelledby="home-support-title">
+            <span class="home-offer-icon" aria-hidden="true"><i class="bi bi-gift"></i></span>
+            <div class="home-support-copy">
+                <h2 id="home-support-title">Apoie o Cadê Meu Pet?</h2>
+                <p>Sua doação ajuda a manter a plataforma gratuita para quem procura ou encontra um pet.</p>
             </div>
-            <div class="col-md-4 text-md-end mt-4 mt-md-0">
-                <a href="<?php echo BASE_URL; ?>/doar" class="btn btn-light btn-lg fw-semibold" style="color:var(--cmp-secondary);">
-                    <i class="fa-solid fa-heart me-2"></i>Doar Agora
-                </a>
-            </div>
-        </div>
+            <a href="<?php echo BASE_URL; ?>/doar" class="btn home-support-link">Fazer uma doação</a>
+        </section>
     </div>
-</div>
+</section>
 
 <script>
 function buscarProximos() {
