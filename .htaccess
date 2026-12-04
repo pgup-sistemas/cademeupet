@@ -22,7 +22,7 @@ AddCharset UTF-8 .php .html .htm .css .js .json .xml .txt
     # Include local env file (uncomment if you will upload `.htaccess.env` to the server and your host allows Include)
     # Include .htaccess.env
 
-    RewriteRule ^(?:includes|config|vendor|\.git|secrets|scripts|tests|dev|docs|logs|cache)(?:/|$) - [F,L]
+    RewriteRule ^(?:includes|config|vendor|\.git|secrets|scripts|tests|dev|docs|logs|cache|uploads/documentos)(?:/|$) - [F,L]
 
     # Ignorar arquivos e diretórios reais
     RewriteCond %{REQUEST_FILENAME} -f [OR]

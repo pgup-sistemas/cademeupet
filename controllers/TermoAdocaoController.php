@@ -44,6 +44,31 @@ class TermoAdocaoController
         return $this->termoModel->buscarPorId($termoId);
     }
 
+    public function buscarParaVisualizacao(int $termoId, int $usuarioId): ?array
+    {
+        $termo = $this->termoModel->buscarPorId($termoId);
+        if (!$termo) {
+            return null;
+        }
+        if ((int)$termo['doador_usuario_id'] === $usuarioId || (int)$termo['adotante_usuario_id'] === $usuarioId) {
+            return $termo;
+        }
+        if (!empty($termo['parceiro_testemunha_id'])) {
+            $perfil = $this->parceiroPerfilModel->findByUserId($usuarioId);
+            if ($perfil && (int)$perfil['id'] === (int)$termo['parceiro_testemunha_id']) {
+                return $termo;
+            }
+        }
+        if ($termo['status'] === 'aguardando_adotante' && $termo['adotante_usuario_id'] === null
+            && !empty($termo['adotante_telefone_informado'])) {
+            $usuario = $this->usuarioModel->findById($usuarioId);
+            if ($usuario && $usuario['telefone'] === $termo['adotante_telefone_informado']) {
+                return $termo;
+            }
+        }
+        return null;
+    }
+
     public function comoDoador(int $usuarioId): array
     {
         return $this->termoModel->buscarComoDoador($usuarioId);

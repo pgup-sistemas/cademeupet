@@ -11,7 +11,15 @@ $errors = [];
 
 $atendimentoId = (int)($_GET['id'] ?? 0);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$acesso = $controller->buscarParaVisualizacao($atendimentoId, $usuarioId);
+$atendimento = $acesso['atendimento'];
+$souOTratante = $acesso['souOTratante'];
+if (!$atendimento) {
+    setFlashMessage('Atendimento não encontrado ou você não tem acesso a ele.', MSG_ERROR);
+    redirect('/parceiro/atendimentos');
+}
+
+if ($souOTratante && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validateCSRFToken($_POST['csrf_token'] ?? '')) {
         $errors[] = 'Falha na validação do formulário. Atualize a página e tente novamente.';
     } else {
@@ -57,17 +65,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$acesso = $controller->buscarParaVisualizacao($atendimentoId, $usuarioId);
-$atendimento = $acesso['atendimento'];
-$souOTratante = $acesso['souOTratante'];
-if (!$atendimento) {
-    setFlashMessage('Atendimento não encontrado ou você não tem acesso a ele.', MSG_ERROR);
-    redirect('/parceiro/atendimentos');
-}
-
 $somenteLeitura = $atendimento['status'] !== 'em_andamento' || !$souOTratante;
 
-$laudos = $laudoController->buscarPorAtendimento($atendimentoId);
+$laudos = array_filter(
+    $laudoController->buscarPorAtendimento($atendimentoId),
+    fn(array $laudo): bool => $souOTratante || $laudo['documento_status'] === 'assinado'
+);
 $mostrarAbaDocumentos = $atendimento['status'] === 'finalizado' || !empty($laudos);
 
 $vacinasExistentes = Atendimento::decodificarVacinas($atendimento['vacinas_aplicadas'] ?? null);
@@ -84,7 +87,7 @@ if (empty($medicamentosExistentes)) {
 }
 
 $historicoPet = array_values(array_filter(
-    $controller->historicoDoPet((int)$atendimento['pet_id']),
+    $controller->historicoDoPet((int)$atendimento['pet_id'], (int)$atendimento['parceiro_perfil_id']),
     function ($a) use ($atendimentoId) { return (int)$a['id'] !== $atendimentoId; }
 ));
 

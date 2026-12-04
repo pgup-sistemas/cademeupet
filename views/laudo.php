@@ -9,6 +9,15 @@ $controller = new LaudoController();
 $errors = [];
 
 $laudoId = (int)($_GET['id'] ?? 0);
+$laudo = $controller->buscarParaVisualizacao($laudoId, $usuarioId);
+if (!$laudo) {
+    http_response_code(404);
+    exit('Documento não encontrado.');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['baixar'])) {
+    DocumentoPdfService::enviar($laudo['documento_status'] === 'assinado' ? $laudo['pdf_path'] : null);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validateCSRFToken($_POST['csrf_token'] ?? '')) {
@@ -41,14 +50,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$laudo = $controller->buscarPorId($laudoId);
-if (!$laudo) {
-    setFlashMessage('Documento não encontrado.', MSG_ERROR);
-    redirect('/parceiro/atendimentos');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $laudo = $controller->buscarParaVisualizacao($laudoId, $usuarioId);
+    if (!$laudo) {
+        http_response_code(404);
+        exit('Documento não encontrado.');
+    }
 }
 
 $souOAutor = (int)$laudo['criado_por_usuario_id'] === $usuarioId;
 $retificacoes = (new Documento())->buscarRetificacoes((int)$laudo['documento_id']);
+if (!$souOAutor) {
+    $retificacoes = array_filter($retificacoes, fn(array $d): bool => $d['status'] === 'assinado');
+}
 
 $tipoLabel = ['laudo' => 'Laudo', 'atestado' => 'Atestado', 'receituario' => 'Receituário', 'pedido_exame' => 'Pedido de Exames'];
 
@@ -99,7 +113,7 @@ include __DIR__ . '/../includes/header.php';
                     Código de verificação: <strong><?php echo sanitize($laudo['codigo_verificacao']); ?></strong>
                     <div class="mt-2 d-flex flex-wrap gap-2">
                         <?php if (!empty($laudo['pdf_path'])): ?>
-                            <a href="<?php echo BASE_URL; ?>/uploads/documentos/<?php echo sanitize($laudo['pdf_path']); ?>" target="_blank" class="btn btn-sm btn-outline-success">Baixar PDF</a>
+                            <a href="<?php echo BASE_URL; ?>/laudo?id=<?php echo $laudoId; ?>&amp;baixar=1" target="_blank" class="btn btn-sm btn-outline-success">Baixar PDF</a>
                         <?php endif; ?>
                         <a href="<?php echo $urlVerificacao; ?>" target="_blank" class="btn btn-sm btn-outline-secondary">Página de verificação</a>
                         <a href="https://wa.me/?text=<?php echo $textoWhats; ?>" target="_blank" class="btn btn-sm btn-success">

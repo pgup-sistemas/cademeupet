@@ -55,7 +55,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$termo = $termoId ? $controller->buscarPorId($termoId) : null;
+$termo = $termoId ? $controller->buscarParaVisualizacao($termoId, $usuarioId) : null;
+if ($termoId && !$termo) {
+    http_response_code(404);
+    exit('Documento não encontrado.');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['baixar'])) {
+    $assinado = $termo && $termo['status'] === 'assinado' && $termo['documento_status'] === 'assinado';
+    DocumentoPdfService::enviar($assinado ? $termo['pdf_path'] : null);
+}
 
 $anuncioParaIniciar = null;
 if (!$termo && $anuncioIdIniciar) {
@@ -110,7 +119,7 @@ include __DIR__ . '/../includes/header.php';
                         Termo assinado. Código de verificação: <strong><?php echo sanitize($termo['codigo_verificacao']); ?></strong>
                         <div class="mt-2 d-flex flex-wrap gap-2">
                             <?php if (!empty($termo['pdf_path'])): ?>
-                                <a href="<?php echo BASE_URL; ?>/uploads/documentos/<?php echo sanitize($termo['pdf_path']); ?>" target="_blank" class="btn btn-sm btn-outline-success">Baixar PDF</a>
+                                <a href="<?php echo BASE_URL; ?>/termo-adocao?id=<?php echo (int)$termo['id']; ?>&amp;baixar=1" target="_blank" class="btn btn-sm btn-outline-success">Baixar PDF</a>
                             <?php endif; ?>
                             <a href="<?php echo $urlVerificacao; ?>" target="_blank" class="btn btn-sm btn-outline-secondary">Página de verificação</a>
                             <a href="https://wa.me/?text=<?php echo $textoWhats; ?>" target="_blank" class="btn btn-sm btn-success">

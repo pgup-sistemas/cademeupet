@@ -299,6 +299,17 @@ Cenário: Pet resultante de anúncio de doação
     do pet já vinculada a ele
 ```
 
+**Permissões de leitura e download**
+
+| Perfil | Acesso |
+|---|---|
+| Tutor do pet | Histórico do próprio pet e download dos laudos assinados. |
+| Veterinário responsável, com cadastro aprovado | Prontuário do atendimento e laudos que emitiu, incluindo rascunhos. O download fica disponível após a assinatura. |
+| Outro veterinário aprovado ou proprietário da clínica do atendimento | Leitura do prontuário e dos laudos assinados daquela clínica. |
+| Visitante ou conta sem vínculo com o atendimento | Verificação de autenticidade por código, com os metadados da emissão. |
+
+A área clínica mostra o histórico da própria clínica. Os PDFs são servidos pelas páginas autenticadas de laudo e termo. O Apache bloqueia o acesso HTTP direto à pasta de documentos.
+
 ### 4.4 Doador/Adotante — termo de responsabilidade de adoção
 ```gherkin
 Cenário: Doador marca anúncio como resolvido e inicia o termo

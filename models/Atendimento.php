@@ -109,16 +109,19 @@ class Atendimento
         return (bool)$row;
     }
 
-    public function historicoDoPet(int $petId): array
+    public function historicoDoPet(int $petId, ?int $clinicaId = null): array
     {
+        $filtroClinica = $clinicaId === null ? '' : ' AND a.parceiro_perfil_id = ?';
+        $params = $clinicaId === null ? [$petId] : [$petId, $clinicaId];
+
         return $this->db->fetchAll(
             "SELECT a.*, v.nome_completo AS veterinario_nome, pp.nome_fantasia AS clinica_nome
              FROM atendimentos a
              JOIN parceiro_veterinarios v ON v.id = a.veterinario_id
              JOIN parceiro_perfis pp ON pp.id = a.parceiro_perfil_id
-             WHERE a.pet_id = ? AND a.status != 'cancelado'
+             WHERE a.pet_id = ? AND a.status != 'cancelado'$filtroClinica
              ORDER BY a.criado_em DESC",
-            [$petId]
+            $params
         ) ?: [];
     }
 

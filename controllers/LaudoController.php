@@ -135,6 +135,26 @@ class LaudoController
         return $this->laudoModel->buscarPorId($laudoId);
     }
 
+    public function buscarParaVisualizacao(int $laudoId, int $usuarioId): ?array
+    {
+        $laudo = $this->laudoModel->buscarPorId($laudoId);
+        if (!$laudo) {
+            return null;
+        }
+
+        $acesso = (new AtendimentoController(db: $this->db))->buscarParaVisualizacao((int)$laudo['atendimento_id'], $usuarioId);
+        if ($acesso['souOTratante'] && (int)$laudo['criado_por_usuario_id'] === $usuarioId) {
+            return $laudo;
+        }
+        if ($laudo['documento_status'] === 'assinado') {
+            $atendimento = $acesso['atendimento'] ?? $this->atendimentoModel->buscarPorId((int)$laudo['atendimento_id']);
+            if ($acesso['atendimento'] || ($atendimento && (int)$atendimento['tutor_usuario_id'] === $usuarioId)) {
+                return $laudo;
+            }
+        }
+        return null;
+    }
+
     public function buscarPorAtendimento(int $atendimentoId): array
     {
         return $this->laudoModel->buscarPorAtendimento($atendimentoId);

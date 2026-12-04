@@ -55,6 +55,28 @@ class DocumentoPdfService
         return $nomeArquivo;
     }
 
+    /** Envia o arquivo de um documento cuja leitura já foi autorizada. */
+    public static function enviar(?string $nomeArquivo): never
+    {
+        if ($nomeArquivo === null || basename($nomeArquivo) !== $nomeArquivo || !str_ends_with($nomeArquivo, '.pdf')) {
+            http_response_code(404);
+            exit('PDF não encontrado.');
+        }
+
+        $caminho = BASE_PATH . '/uploads/documentos/' . $nomeArquivo;
+        if (!is_file($caminho) || !is_readable($caminho)) {
+            http_response_code(404);
+            exit('PDF não encontrado.');
+        }
+
+        header('Content-Type: application/pdf');
+        header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($nomeArquivo));
+        header('Cache-Control: private, no-store');
+        header('X-Content-Type-Options: nosniff');
+        readfile($caminho);
+        exit;
+    }
+
     public function remover(string $nomeArquivo): void
     {
         $caminho = BASE_PATH . '/uploads/documentos/' . basename($nomeArquivo);

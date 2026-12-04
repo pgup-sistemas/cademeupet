@@ -210,7 +210,7 @@ class AtendimentoController
 
     public function buscarSeForDoVeterinario(int $atendimentoId, int $veterinarioUsuarioId): ?array
     {
-        $veterinario = $this->veterinarioModel->buscarPorUsuarioId($veterinarioUsuarioId);
+        $veterinario = $this->veterinarioModel->buscarAprovadoPorUsuarioId($veterinarioUsuarioId);
         if (!$veterinario || !$this->atendimentoModel->pertenceAoVeterinario($atendimentoId, (int)$veterinario['id'])) {
             return null;
         }
@@ -219,7 +219,7 @@ class AtendimentoController
 
     /**
      * Acesso de leitura ao atendimento: o veterinário responsável pode editar;
-     * qualquer outro veterinário ou o dono da mesma clínica pode só visualizar.
+     * veterinários aprovados e o proprietário da mesma clínica podem visualizar.
      */
     public function buscarParaVisualizacao(int $atendimentoId, int $usuarioId): array
     {
@@ -228,16 +228,17 @@ class AtendimentoController
             return ['atendimento' => null, 'souOTratante' => false];
         }
 
-        $veterinario = $this->veterinarioModel->buscarPorUsuarioId($usuarioId);
-        $souOTratante = $veterinario && $this->atendimentoModel->pertenceAoVeterinario($atendimentoId, (int)$veterinario['id']);
+        $veterinario = $this->veterinarioModel->buscarAprovadoPorUsuarioId($usuarioId);
+        $souDaClinica = $veterinario && (int)$veterinario['parceiro_perfil_id'] === (int)$atendimento['parceiro_perfil_id'];
+        $souOTratante = $souDaClinica && (int)$veterinario['id'] === (int)$atendimento['veterinario_id'];
         if ($souOTratante) {
             return ['atendimento' => $atendimento, 'souOTratante' => true];
         }
 
-        $souDaClinica = $veterinario && (int)$veterinario['parceiro_perfil_id'] === (int)$atendimento['parceiro_perfil_id'];
         if (!$souDaClinica) {
             $perfil = $this->parceiroPerfilModel->findByUserId($usuarioId);
-            $souDaClinica = $perfil && (int)$perfil['id'] === (int)$atendimento['parceiro_perfil_id'];
+            $souDaClinica = $perfil && $perfil['categoria'] === 'clinica'
+                && (int)$perfil['id'] === (int)$atendimento['parceiro_perfil_id'];
         }
         if ($souDaClinica) {
             return ['atendimento' => $atendimento, 'souOTratante' => false];
@@ -406,9 +407,9 @@ class AtendimentoController
         return $faltantes;
     }
 
-    public function historicoDoPet(int $petId): array
+    public function historicoDoPet(int $petId, ?int $clinicaId = null): array
     {
-        return $this->atendimentoModel->historicoDoPet($petId);
+        return $this->atendimentoModel->historicoDoPet($petId, $clinicaId);
     }
 
     public function listarEmAndamento(int $veterinarioUsuarioId): array
