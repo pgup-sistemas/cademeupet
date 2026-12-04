@@ -1923,3 +1923,59 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
   .partner-category-card { transition: none; }
   .partner-category-card:hover { transform: none; }
 }
+
+/* Triagem veterinária */
+.triagem-page { padding-block: clamp(1rem, 3vw, 2.5rem) 3rem; }
+.triagem-emergencia {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .75rem;
+  padding: clamp(.9rem, 2vw, 1.25rem);
+  margin-bottom: 1rem;
+  border: 1px solid #f5c0b6;
+  border-left: 4px solid #ac3526;
+  border-radius: var(--cmp-radius-lg);
+  background: #fff3ef;
+  color: #79271d;
+}
+.triagem-emergencia h2 { font-size: 1.075rem; font-weight: 750; margin-bottom: .35rem; }
+.triagem-emergencia p { margin-bottom: .35rem; }
+.triagem-emergencia a { color: inherit; text-decoration: underline; font-size: .875rem; }
+.triagem-destaque {
+  display: grid;
+  grid-template-columns: 1fr 46%;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  border-radius: var(--cmp-radius-lg);
+  background: var(--cmp-navy);
+  color: #fff;
+}
+.triagem-destaque-texto { align-self: center; padding: clamp(1.25rem, 4vw, 2.75rem); }
+.triagem-destaque h1 { font-size: clamp(1.75rem, 4vw, 2.65rem); font-weight: 750; color: inherit; }
+.triagem-destaque p { max-width: 37ch; }
+.triagem-destaque-foto {
+  min-height: 13rem;
+  background: url('../images/triagem-veterinaria.webp') center 42% / cover no-repeat;
+}
+.triagem-destaque a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#triagem-formulario { scroll-margin-top: 5rem; }
+.triagem-formulario-corpo { padding: clamp(1rem, 3vw, 2rem); }
+.triagem-sintomas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.triagem-sintoma {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  border: 1px solid var(--cmp-border);
+  border-radius: var(--cmp-radius);
+  padding: .6rem .75rem;
+  cursor: pointer;
+}
+.triagem-sintoma input { flex-shrink: 0; margin: 0; }
+.triagem-sintoma:has(input:checked) { background: var(--cmp-primary-lt); border-color: var(--cmp-primary); }
+.triagem-sintoma:has(input:focus-visible) { outline: 2px solid var(--cmp-navy); outline-offset: 2px; }
+.triagem-sem-local { padding: 1rem; background: var(--cmp-bg); border-radius: var(--cmp-radius); }
+@media (max-width: 575.98px) {
+  .triagem-destaque, .triagem-sintomas { grid-template-columns: minmax(0, 1fr); }
+  .triagem-destaque-foto { min-height: 9rem; }
+}
