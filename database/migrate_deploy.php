@@ -85,7 +85,7 @@ out("");
 try {
     $db = getDB();
     $passo = 0;
-    $totalPassos = 41;
+    $totalPassos = 40;
 
     // ── 1. cancelamentos_log ────────────────────────────────────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela cancelamentos_log");
@@ -448,10 +448,19 @@ try {
     ");
     out("");
 
-    // ── 17. conversas.tipo precisa aceitar 'triagem' ────────────────────
-    out("[" . (++$passo) . "/$totalPassos] conversas.tipo aceita 'triagem'");
-    $db->query("ALTER TABLE `conversas` MODIFY COLUMN `tipo` enum('anuncio','petlove','triagem') NOT NULL DEFAULT 'anuncio'");
-    out("  conversas.tipo atualizado.");
+    // ── 17. conversas.tipo inclui triagem e matching ──────────────────────
+    out("[" . (++$passo) . "/$totalPassos] Tipos de conversa");
+    $tipoConversa = $db->fetchOne(
+        "SELECT COLUMN_TYPE AS tipo FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'conversas' AND COLUMN_NAME = 'tipo'"
+    );
+    $enumConversas = "enum('anuncio','petlove','triagem','match')";
+    if (($tipoConversa['tipo'] ?? '') !== $enumConversas) {
+        $db->query("ALTER TABLE `conversas` MODIFY COLUMN `tipo` $enumConversas NOT NULL DEFAULT 'anuncio'");
+        out("  conversas.tipo atualizado.");
+    } else {
+        out("  conversas.tipo já atualizado.");
+    }
     out("");
 
     // ── Seed: Clínica de Bem-Estar Animal Municipal (Porto Velho/RO) ────
@@ -555,13 +564,7 @@ try {
     }
     out("");
 
-    // ── 21. conversas.tipo precisa aceitar 'match' ───────────────────────
-    out("[" . (++$passo) . "/$totalPassos] conversas.tipo aceita 'match'");
-    $db->query("ALTER TABLE `conversas` MODIFY COLUMN `tipo` enum('anuncio','petlove','triagem','match') NOT NULL DEFAULT 'anuncio'");
-    out("  conversas.tipo atualizado.");
-    out("");
-
-    // ── 22. api_consumidores ─────────────────────────────────────────────
+    // ── 21. api_consumidores ─────────────────────────────────────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela api_consumidores");
     ensureTable($db, 'api_consumidores', "
         CREATE TABLE `api_consumidores` (
@@ -576,7 +579,7 @@ try {
     ");
     out("");
 
-    // ── 23. api_keys ─────────────────────────────────────────────────────
+    // ── 22. api_keys ─────────────────────────────────────────────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela api_keys");
     ensureTable($db, 'api_keys', "
         CREATE TABLE `api_keys` (
@@ -599,7 +602,7 @@ try {
     ");
     out("");
 
-    // ── 24. api_rate_limit_janelas ───────────────────────────────────────
+    // ── 23. api_rate_limit_janelas ───────────────────────────────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela api_rate_limit_janelas");
     ensureTable($db, 'api_rate_limit_janelas', "
         CREATE TABLE `api_rate_limit_janelas` (
@@ -614,7 +617,7 @@ try {
     ");
     out("");
 
-    // ── 25. api_requisicoes_log ──────────────────────────────────────────
+    // ── 24. api_requisicoes_log ──────────────────────────────────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela api_requisicoes_log");
     ensureTable($db, 'api_requisicoes_log', "
         CREATE TABLE `api_requisicoes_log` (
@@ -633,7 +636,7 @@ try {
     ");
     out("");
 
-    // ── 26. api_ingestao_animais ─────────────────────────────────────────
+    // ── 25. api_ingestao_animais ─────────────────────────────────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela api_ingestao_animais");
     ensureTable($db, 'api_ingestao_animais', "
         CREATE TABLE `api_ingestao_animais` (
@@ -652,7 +655,7 @@ try {
     ");
     out("");
 
-    // ── 27. Feature flag do endpoint de ingestão (desabilitado por padrão) ─
+    // ── 26. Feature flag do endpoint de ingestão (desabilitado por padrão) ─
     out("[" . (++$passo) . "/$totalPassos] Config api_ingestao_animais_ativa");
     $configExiste = $db->fetchOne("SELECT chave FROM configuracoes WHERE chave = ?", ['api_ingestao_animais_ativa']);
     if ($configExiste) {
@@ -667,7 +670,7 @@ try {
     }
     out("");
 
-    // ── 28. pets (ficha permanente — fundação do módulo veterinário) ────
+    // ── 27. pets (ficha permanente — fundação do módulo veterinário) ────
     out("[" . (++$passo) . "/$totalPassos] Tabela pets");
     ensureTable($db, 'pets', "
         CREATE TABLE `pets` (
@@ -694,7 +697,7 @@ try {
     ");
     out("");
 
-    // ── 29. documentos (núcleo genérico de documento assinável) ─────────
+    // ── 28. documentos (núcleo genérico de documento assinável) ─────────
     out("[" . (++$passo) . "/$totalPassos] Tabela documentos");
     ensureTable($db, 'documentos', "
         CREATE TABLE `documentos` (
@@ -720,7 +723,7 @@ try {
     ");
     out("");
 
-    // ── 30. documento_assinaturas (trilha de auditoria multi-signatário) ─
+    // ── 29. documento_assinaturas (trilha de auditoria multi-signatário) ─
     out("[" . (++$passo) . "/$totalPassos] Tabela documento_assinaturas");
     ensureTable($db, 'documento_assinaturas', "
         CREATE TABLE `documento_assinaturas` (
@@ -741,7 +744,7 @@ try {
     ");
     out("");
 
-    // ── 31. termos_adocao ────────────────────────────────────────────────
+    // ── 30. termos_adocao ────────────────────────────────────────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela termos_adocao");
     ensureTable($db, 'termos_adocao', "
         CREATE TABLE `termos_adocao` (
@@ -771,7 +774,7 @@ try {
     ");
     out("");
 
-    // ── 32. parceiro_veterinarios (CRMV validado por profissional) ──────
+    // ── 31. parceiro_veterinarios (CRMV validado por profissional) ──────
     out("[" . (++$passo) . "/$totalPassos] Tabela parceiro_veterinarios");
     ensureTable($db, 'parceiro_veterinarios', "
         CREATE TABLE `parceiro_veterinarios` (
@@ -797,7 +800,7 @@ try {
     ");
     out("");
 
-    // ── 33. atendimentos (consulta veterinária presencial) ──────────────
+    // ── 32. atendimentos (consulta veterinária presencial) ──────────────
     out("[" . (++$passo) . "/$totalPassos] Tabela atendimentos");
     ensureTable($db, 'atendimentos', "
         CREATE TABLE `atendimentos` (
@@ -835,7 +838,7 @@ try {
     ");
     out("");
 
-    // ── 34. laudos (vínculo entre atendimento e documento assinável) ────
+    // ── 33. laudos (vínculo entre atendimento e documento assinável) ────
     out("[" . (++$passo) . "/$totalPassos] Tabela laudos");
     ensureTable($db, 'laudos', "
         CREATE TABLE `laudos` (
@@ -852,7 +855,7 @@ try {
     ");
     out("");
 
-    // ── 35. documentos.retifica_documento_id (correção de documento assinado) ─
+    // ── 34. documentos.retifica_documento_id (correção de documento assinado) ─
     out("[" . (++$passo) . "/$totalPassos] Coluna documentos.retifica_documento_id");
     if (columnExists($db, 'documentos', 'retifica_documento_id')) {
         out("  documentos.retifica_documento_id já existe.");
@@ -872,7 +875,7 @@ try {
     }
     out("");
 
-    // ── 36. atendimentos.exames_solicitados (solicitação de exames) ─────
+    // ── 35. atendimentos.exames_solicitados (solicitação de exames) ─────
     out("[" . (++$passo) . "/$totalPassos] Coluna atendimentos.exames_solicitados");
     if (columnExists($db, 'atendimentos', 'exames_solicitados')) {
         out("  atendimentos.exames_solicitados já existe.");
@@ -882,13 +885,13 @@ try {
     }
     out("");
 
-    // ── 37. documentos.tipo aceita 'pedido_exame' ───────────────────────
+    // ── 36. documentos.tipo aceita 'pedido_exame' ───────────────────────
     out("[" . (++$passo) . "/$totalPassos] documentos.tipo aceita 'pedido_exame'");
     $db->query("ALTER TABLE `documentos` MODIFY COLUMN `tipo` enum('laudo','atestado','receituario','pedido_exame','termo_adocao','termo_responsabilidade') NOT NULL");
     out("  documentos.tipo atualizado.");
     out("");
 
-    // ── 38. atendimentos.tipo_atendimento (consulta/vacinacao/exame/retorno) ─
+    // ── 37. atendimentos.tipo_atendimento (consulta/vacinacao/exame/retorno) ─
     out("[" . (++$passo) . "/$totalPassos] Coluna atendimentos.tipo_atendimento");
     if (columnExists($db, 'atendimentos', 'tipo_atendimento')) {
         out("  atendimentos.tipo_atendimento já existe.");
@@ -898,7 +901,7 @@ try {
     }
     out("");
 
-    // ── 39. parceiro_inscricoes: documento e telefone ──────────────────
+    // ── 38. parceiro_inscricoes: documento e telefone ──────────────────
     out("[" . (++$passo) . "/$totalPassos] Colunas de documento e telefone em parceiro_inscricoes");
     $colunasInscricao = [
         'tipo_documento' => "enum('cpf','cnpj') NULL DEFAULT NULL",
@@ -915,7 +918,7 @@ try {
     }
     out("");
 
-    // ── 40. parceiro_perfis: tipo_documento + numero_documento (+ unique) ─
+    // ── 39. parceiro_perfis: tipo_documento + numero_documento (+ unique) ─
     out("[" . (++$passo) . "/$totalPassos] Colunas de documento em parceiro_perfis");
     foreach (['tipo_documento' => "enum('cpf','cnpj') NULL DEFAULT NULL", 'numero_documento' => "varchar(20) NULL DEFAULT NULL"] as $coluna => $definicao) {
         if (columnExists($db, 'parceiro_perfis', $coluna)) {
@@ -933,7 +936,7 @@ try {
     }
     out("");
 
-    // ── 41. anuncios.parceiro_perfil_id (publicar anúncio como empresa) ─
+    // ── 40. anuncios.parceiro_perfil_id (publicar anúncio como empresa) ─
     out("[" . (++$passo) . "/$totalPassos] Coluna anuncios.parceiro_perfil_id");
     if (columnExists($db, 'anuncios', 'parceiro_perfil_id')) {
         out("  anuncios.parceiro_perfil_id já existe.");
@@ -963,6 +966,6 @@ try {
 } catch (Throwable $e) {
     out("");
     out("!!! ERRO: " . $e->getMessage());
-    out("Nenhuma alteração parcial é destrutiva — pode corrigir o problema e rodar de novo.");
+    out("Etapas anteriores podem ter sido aplicadas. Verifique o banco e o backup antes de repetir.");
     exit(1);
 }

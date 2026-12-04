@@ -13,10 +13,11 @@
 ## 2. Banco de dados (MySQL)
 
 - [ ] Criar banco `cademeupet` + usuário/senha dedicados (não reaproveitar o antigo `petfinder`/`petfinder.mysql.dbaas.com.br`)
-- [ ] Rodar nesta ordem:
+- [ ] Para instalação nova, rodar nesta ordem:
   1. `database/schema.sql`
   2. `database/migrate_deploy.php`
   3. `database/initial_data_clean.sql`
+- [ ] Para atualizar uma base existente, fazer backup do banco e dos arquivos de `uploads/`, restaurar em uma base isolada e apontar `DB_NAME` para ela. Rodar `php database/migrate_deploy.php` e verificar tabelas, registros e arquivos antes de aplicar à base de produção. O `schema.sql` fica reservado à instalação nova.
 - [ ] Trocar a senha do admin inicial:
   ```
   php -r "echo password_hash('SUA_SENHA_AQUI', PASSWORD_BCRYPT, ['cost'=>12]);"
