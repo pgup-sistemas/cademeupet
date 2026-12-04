@@ -133,12 +133,14 @@ class PetLove {
         }
 
         $whereSql = implode(' AND ', $where);
-        $offset   = ($pagina - 1) * $porPagina;
 
         $total = (int)($this->db->fetchOne(
             "SELECT COUNT(*) AS total FROM petlove_pets p WHERE $whereSql",
             $params
         )['total'] ?? 0);
+        $paginas = (int)ceil($total / $porPagina);
+        $pagina = min(max(1, $pagina), max(1, $paginas));
+        $offset = ($pagina - 1) * $porPagina;
 
         $rows = $this->db->fetchAll(
             "SELECT p.*,
@@ -157,7 +159,7 @@ class PetLove {
             'total'      => $total,
             'pagina'     => $pagina,
             'por_pagina' => $porPagina,
-            'paginas'    => (int)ceil($total / $porPagina),
+            'paginas'    => $paginas,
         ];
     }
 

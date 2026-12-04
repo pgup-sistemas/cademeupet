@@ -1476,3 +1476,324 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
   .site-footer-brand,
   .site-footer-contact { grid-column: auto; }
 }
+
+/* Vitrine Pet Love */
+.petlove-page {
+  --petlove-ink: #7e2e56;
+  --petlove-tint: #f9ebf3;
+  padding-block: clamp(1.25rem, 4vw, 2.75rem);
+}
+
+.petlove-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--cmp-border);
+  border-radius: var(--cmp-radius-lg);
+  background: var(--cmp-surface);
+}
+
+.petlove-intro h1,
+.petlove-guidance h2 {
+  margin: .5rem 0 .25rem;
+  color: var(--cmp-dark);
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-weight: 700;
+}
+
+.petlove-intro h1 { font-size: clamp(1.8rem, 4.75vw, 2.75rem); }
+
+.petlove-intro p,
+.petlove-note p,
+.petlove-empty p,
+.petlove-guidance p {
+  margin: 0;
+  color: var(--cmp-text-sm);
+}
+
+.petlove-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--cmp-radius);
+  background: var(--petlove-tint);
+  color: var(--petlove-ink);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.petlove-note {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  margin: .875rem 0 1.35rem;
+  padding: .75rem .875rem;
+  border: 1px solid #f1ddcc;
+  border-radius: var(--cmp-radius);
+  background: #fff7ef;
+}
+
+.petlove-note > i { color: var(--cmp-action); }
+
+.petlove-note a { color: #923315; text-underline-offset: .18em; }
+
+.petlove-action,
+.petlove-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  line-height: 1.35;
+}
+
+.petlove-action {
+  background: var(--cmp-action);
+  border: 1px solid var(--cmp-action);
+  color: #fff;
+}
+
+.petlove-action:hover,
+.petlove-action:focus-visible {
+  background: var(--cmp-action-hover);
+  border-color: var(--cmp-action-hover);
+  color: #fff;
+}
+
+.petlove-secondary {
+  border: 1px solid #a15e83;
+  color: var(--petlove-ink);
+}
+
+.petlove-secondary:hover,
+.petlove-secondary:focus-visible {
+  border-color: var(--petlove-ink);
+  background: var(--petlove-tint);
+  color: var(--petlove-ink);
+}
+
+.petlove-page :is(a, button, summary, input, select):focus-visible {
+  outline: 2px solid var(--petlove-ink);
+  outline-offset: 2px;
+}
+
+.petlove-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .875rem 1.25rem;
+}
+
+.petlove-results-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+}
+
+.petlove-results-heading h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.petlove-filter-panel details,
+.petlove-empty,
+.petlove-guidance {
+  border: 1px solid var(--cmp-border);
+  border-radius: var(--cmp-radius-lg);
+  background: var(--cmp-surface);
+}
+
+.petlove-filter-panel summary {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 48px;
+  padding: .65rem .875rem;
+  border-radius: var(--cmp-radius-lg);
+  color: var(--cmp-dark);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.petlove-filter-panel summary::-webkit-details-marker { display: none; }
+
+.petlove-filter-chevron { margin-left: auto; }
+.petlove-filter-panel details[open] .petlove-filter-chevron { transform: rotate(180deg); }
+
+.petlove-filter-count,
+.petlove-card-tags span {
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  background: var(--petlove-tint);
+  color: var(--petlove-ink);
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.petlove-filter-panel form {
+  display: grid;
+  gap: .75rem;
+  padding: .35rem .875rem 1rem;
+}
+
+.petlove-filter-panel label {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.petlove-empty {
+  padding: clamp(1.25rem, 5vw, 3rem);
+  text-align: center;
+}
+
+.petlove-empty h3 {
+  margin: .75rem 0 .35rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.petlove-empty .btn { margin-top: 1rem; }
+
+.petlove-vitrine,
+.petlove-guidance-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.petlove-vitrine-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--cmp-border);
+  border-radius: var(--cmp-radius-lg);
+  background: var(--cmp-surface);
+}
+
+.petlove-vitrine-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--petlove-tint);
+  overflow: hidden;
+}
+
+.petlove-vitrine-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.petlove-no-photo {
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  color: var(--petlove-ink);
+  font-size: .8rem;
+}
+
+.petlove-no-photo i { font-size: 1.5rem; }
+
+.petlove-sex {
+  position: absolute;
+  top: .65rem;
+  right: .65rem;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cmp-dark);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.petlove-card-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .35rem;
+  padding: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.petlove-card-info h3,
+.petlove-guidance h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.petlove-card-info p {
+  margin: 0;
+  color: var(--cmp-text-sm);
+  font-size: .875rem;
+}
+
+.petlove-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.petlove-card-tags .petlove-card-health {
+  background: #e7f4ec;
+  color: #245b3e;
+}
+
+.petlove-card-info .btn {
+  align-self: stretch;
+  margin-top: auto;
+}
+
+.petlove-guidance {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  scroll-margin-top: 5rem;
+}
+
+.petlove-guidance h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.petlove-guidance article {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+}
+
+@media (min-width: 576px) {
+  .petlove-vitrine,
+  .petlove-guidance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 992px) {
+  .petlove-layout {
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr);
+    grid-template-areas: 'filters heading' 'filters results';
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .petlove-filter-panel {
+    grid-area: filters;
+    position: sticky;
+    top: 5rem;
+  }
+
+  .petlove-results-heading { grid-area: heading; }
+  .petlove-results { grid-area: results; }
+  .petlove-vitrine,
+  .petlove-guidance-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

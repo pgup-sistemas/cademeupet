@@ -13,20 +13,19 @@ class PetLoveController {
     // ─────────────────────────────────────────────
 
     public function vitrine(): array {
-        $filtros = [
-            'especie'      => sanitize($_GET['especie']      ?? ''),
-            'sexo'         => sanitize($_GET['sexo']         ?? ''),
-            'porte'        => sanitize($_GET['porte']        ?? ''),
-            'raca'         => sanitize($_GET['raca']         ?? ''),
-            'cidade'       => sanitize($_GET['cidade']       ?? ''),
-            'estado'       => sanitize($_GET['estado']       ?? ''),
-            'tem_pedigree' => sanitize($_GET['tem_pedigree'] ?? ''),
-            'objetivo'     => sanitize($_GET['objetivo']     ?? ''),
-        ];
-        // Limpar filtros vazios
-        $filtros = array_filter($filtros, fn($v) => $v !== '');
-        $pagina  = max(1, (int)($_GET['pagina'] ?? 1));
-        return $this->model->listarVitrine($filtros, $pagina);
+        $filtros = [];
+        foreach (['especie', 'sexo', 'porte', 'raca', 'cidade', 'estado', 'tem_pedigree', 'objetivo'] as $campo) {
+            $valor = $_GET[$campo] ?? '';
+            if (is_string($valor) && trim($valor) !== '') {
+                $filtros[$campo] = trim($valor);
+            }
+        }
+        if (isset($filtros['tem_pedigree']) && !in_array($filtros['tem_pedigree'], ['0', '1'], true)) {
+            unset($filtros['tem_pedigree']);
+        }
+
+        $pagina = filter_var($_GET['pagina'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+        return $this->model->listarVitrine($filtros, $pagina) + ['filtros' => $filtros];
     }
 
     // ─────────────────────────────────────────────
