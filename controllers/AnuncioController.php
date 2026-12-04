@@ -413,25 +413,56 @@ class AnuncioController
         if (!empty($data['remover_fotos']) && is_array($data['remover_fotos'])) {
             $removerFotoIds = array_map('intval', $data['remover_fotos']);
         }
-        $fotoErrors = $this->updatePhotos($id, $removerFotoIds, $files);
-        if (!empty($fotoErrors)) {
-            return ['success' => false, 'errors' => $fotoErrors];
-        }
-
-        // Se moderação ativa, anúncio editado volta para fila de revisão
-        if (getConfig('moderacao_ativa') === '1') {
+        $emModeracao = getConfig('moderacao_ativa') === '1';
+        if ($emModeracao) {
             $payload['moderacao_status'] = 'pendente';
-            $payload['status']           = STATUS_INATIVO;
+            $payload['status'] = STATUS_INATIVO;
         }
 
-        $updated = $this->anuncioModel->update($id, $payload);
-        if (!$updated) {
+        $fotosNovas = [];
+        $fotosRemovidas = [];
+        $confirmado = false;
+        try {
+            $this->db->beginTransaction();
+            // Serializa edições do mesmo anúncio antes de recalcular o limite de fotos.
+            $anuncioAtual = $this->db->fetchOne(
+                'SELECT usuario_id FROM anuncios WHERE id = ? AND status IN (?, ?) FOR UPDATE',
+                [$id, STATUS_ATIVO, STATUS_RESOLVIDO]
+            );
+            if (!$anuncioAtual) {
+                return ['success' => false, 'errors' => ['Anúncio não encontrado.']];
+            }
+            if ((int)$anuncioAtual['usuario_id'] !== (int)$userId && !$isAdmin) {
+                return ['success' => false, 'errors' => ['Você não tem permissão para editar este anúncio.']];
+            }
+
+            $fotoErrors = $this->updatePhotos($id, $removerFotoIds, $files, $fotosNovas, $fotosRemovidas);
+            if (!empty($fotoErrors)) {
+                return ['success' => false, 'errors' => $fotoErrors];
+            }
+            if (!$this->anuncioModel->update($id, $payload)) {
+                return ['success' => false, 'errors' => ['Não foi possível atualizar o anúncio.']];
+            }
+
+            $this->db->commit();
+            $confirmado = true;
+        } catch (Throwable $e) {
+            error_log('[AnuncioController] Falha ao editar anúncio ' . $id . ': ' . $e->getMessage());
             return ['success' => false, 'errors' => ['Não foi possível atualizar o anúncio.']];
+        } finally {
+            if ($this->db->getConnection()->inTransaction()) {
+                $this->db->rollback();
+            }
+            // Até o commit, o disco deve preservar todos os arquivos referenciados pelo banco.
+            foreach ($confirmado ? $fotosRemovidas : $fotosNovas as $nomeArquivo) {
+                $caminho = UPLOAD_PATH . '/anuncios/' . basename($nomeArquivo);
+                if (is_file($caminho) && !@unlink($caminho)) {
+                    error_log('[AnuncioController] Falha ao limpar foto do anúncio ' . $id . ': ' . $nomeArquivo);
+                }
+            }
         }
 
         cacheClear(null);
-
-        $emModeracao = getConfig('moderacao_ativa') === '1';
         return ['success' => true, 'em_moderacao' => $emModeracao];
     }
 
@@ -645,13 +676,18 @@ class AnuncioController
     }
 
     /**
-     * Remove fotos selecionadas e adiciona novas, validando tudo antes de
-     * mexer em disco/banco (evita ficar com o anúncio sem nenhuma foto).
+     * Aplica as mudanças nas fotos dentro da transação da edição.
+     * Registra os arquivos para a limpeza após o commit ou o rollback.
      *
-     * @return string[] Lista de erros (vazia se tudo certo).
+     * @return string[] Erros de validação ou de upload.
      */
-    private function updatePhotos(int $anuncioId, array $removerFotoIds, array $files): array
-    {
+    private function updatePhotos(
+        int $anuncioId,
+        array $removerFotoIds,
+        array $files,
+        array &$fotosNovas,
+        array &$fotosRemovidas
+    ): array {
         $fotosAtuais = $this->db->fetchAll(
             'SELECT id, nome_arquivo FROM fotos_anuncios WHERE anuncio_id = ? ORDER BY ordem, id',
             [$anuncioId]
@@ -690,48 +726,48 @@ class AnuncioController
             return array_values(array_unique($errors));
         }
 
-        // Validado - agora aplica as mudanças de fato.
-        foreach ($fotosAtuais as $f) {
-            if (!in_array((int)$f['id'], $removerFotoIds, true)) {
-                continue;
+        $uploadDir = UPLOAD_PATH . '/anuncios';
+        if ($novosArquivos && !is_dir($uploadDir) && !@mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+            return ['Erro ao salvar arquivo.'];
+        }
+        foreach ($novosArquivos as $file) {
+            $result = uploadImage($file, $uploadDir);
+            if (!$result['success']) {
+                return $result['errors'];
             }
-            $path = UPLOAD_PATH . '/anuncios/' . $f['nome_arquivo'];
-            if (file_exists($path)) {
-                @unlink($path);
+            $fotosNovas[] = $result['filename'];
+        }
+
+        $nomesRemovidos = [];
+        foreach ($fotosAtuais as $foto) {
+            if (in_array((int)$foto['id'], $removerFotoIds, true)) {
+                $this->db->query('DELETE FROM fotos_anuncios WHERE id = ?', [(int)$foto['id']]);
+                $nomesRemovidos[] = $foto['nome_arquivo'];
             }
-            $this->db->query('DELETE FROM fotos_anuncios WHERE id = ?', [(int)$f['id']]);
+        }
+        foreach (array_unique($nomesRemovidos) as $nomeArquivo) {
+            // Dados antigos podem referenciar o mesmo arquivo em mais de uma foto.
+            if (!$this->db->fetchOne('SELECT id FROM fotos_anuncios WHERE nome_arquivo = ? LIMIT 1', [$nomeArquivo])) {
+                $fotosRemovidas[] = $nomeArquivo;
+            }
         }
 
         $ordem = 1;
-        foreach ($manterFotos as $f) {
-            $this->db->update('fotos_anuncios', ['ordem' => $ordem], 'id = ?', [(int)$f['id']]);
+        foreach ($manterFotos as $foto) {
+            $this->db->update('fotos_anuncios', ['ordem' => $ordem], 'id = ?', [(int)$foto['id']]);
+            $ordem++;
+        }
+        foreach ($fotosNovas as $nomeArquivo) {
+            $this->db->insert('fotos_anuncios', [
+                'anuncio_id' => $anuncioId,
+                'nome_arquivo' => $nomeArquivo,
+                'ordem' => $ordem,
+                'data_upload' => date('Y-m-d H:i:s'),
+            ]);
             $ordem++;
         }
 
-        if (!empty($novosArquivos)) {
-            $uploadDir = UPLOAD_PATH . '/anuncios';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            foreach ($novosArquivos as $file) {
-                $result = uploadImage($file, $uploadDir);
-                if (!$result['success']) {
-                    $errors = array_merge($errors, $result['errors']);
-                    continue;
-                }
-
-                $this->db->insert('fotos_anuncios', [
-                    'anuncio_id' => $anuncioId,
-                    'nome_arquivo' => $result['filename'],
-                    'ordem' => $ordem,
-                    'data_upload' => date('Y-m-d H:i:s'),
-                ]);
-                $ordem++;
-            }
-        }
-
-        return $errors;
+        return [];
     }
 
     private function normalizeSearchFilters(array $params): array
