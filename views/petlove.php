@@ -24,16 +24,17 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="container petlove-page">
     <section class="petlove-intro" aria-labelledby="petlove-title">
-        <div>
+        <div class="petlove-intro-copy">
             <span class="petlove-icon" aria-hidden="true"><i class="bi bi-heart"></i></span>
             <h1 id="petlove-title">Pet Love</h1>
             <p>Encontre um par compatível para o seu pet.</p>
+            <?php if ($pets || $filtros): ?>
+                <a href="<?php echo $urlCadastro; ?>" class="btn petlove-action">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> <?php echo $rotuloCadastro; ?>
+                </a>
+            <?php endif; ?>
         </div>
-        <?php if ($pets || $filtros): ?>
-            <a href="<?php echo $urlCadastro; ?>" class="btn petlove-action">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> <?php echo $rotuloCadastro; ?>
-            </a>
-        <?php endif; ?>
+        <div class="petlove-intro-photo" aria-hidden="true"></div>
     </section>
 
     <aside class="petlove-note" aria-label="Criação responsável">

@@ -1485,15 +1485,40 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
 }
 
 .petlove-intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding: clamp(1rem, 4vw, 2rem);
-  border: 1px solid var(--cmp-border);
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 18rem;
+  border: 1px solid #6d3451;
   border-radius: var(--cmp-radius-lg);
-  background: var(--cmp-surface);
+  background: linear-gradient(115deg, #28182e, #572440);
+}
+
+.petlove-intro-copy {
+  align-self: center;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.petlove-intro-photo {
+  background:
+    linear-gradient(90deg, #3b1e35, transparent 32%),
+    url('../images/petlove-destaque.webp') center 26% / cover no-repeat;
+}
+
+@media (max-width: 767.98px) {
+  .petlove-intro {
+    grid-template-columns: 1fr;
+  }
+
+  .petlove-intro-photo {
+    min-height: clamp(11rem, 53vw, 19rem);
+    background-position: center, center 46%;
+    background-image:
+      linear-gradient(180deg, #3e1e37, transparent 24%),
+      url('../images/petlove-destaque.webp');
+  }
 }
 
 .petlove-intro h1,
@@ -1504,9 +1529,34 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
   font-weight: 700;
 }
 
-.petlove-intro h1 { font-size: clamp(1.8rem, 4.75vw, 2.75rem); }
+.petlove-intro h1 {
+  color: #fff;
+  font-size: clamp(1.8rem, 4.75vw, 2.75rem);
+}
 
-.petlove-intro p,
+.petlove-intro .petlove-icon {
+  background: #522c45;
+  color: #ffe0ef;
+}
+
+.petlove-intro p {
+  color: #f9e8f2;
+  max-width: 36ch;
+}
+
+.petlove-intro .petlove-action {
+  background: #ffe0ef;
+  border-color: #ffe0ef;
+  color: #542442;
+}
+
+.petlove-intro .petlove-action:hover { background: #fff2f8; }
+
+.petlove-intro .petlove-action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
 .petlove-note p,
 .petlove-empty p,
 .petlove-guidance p {
@@ -1685,7 +1735,7 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
-  background: var(--petlove-tint);
+  background: radial-gradient(ellipse at 45% 32%, #fff4f9, #efd4e5);
   overflow: hidden;
 }
 
