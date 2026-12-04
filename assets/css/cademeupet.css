@@ -1847,3 +1847,79 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
   .petlove-vitrine,
   .petlove-guidance-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Diretório público de parceiros */
+.partners-hero {
+  background:
+    linear-gradient(105deg, #101828 12%, rgba(16, 24, 40, .9) 43%, rgba(29, 78, 216, .22) 100%),
+    url('../images/parceiros-destaque.webp') center 48% / cover no-repeat,
+    #1d4ed8;
+  display: grid;
+  align-items: center;
+  min-height: clamp(20rem, 29vw, 26rem);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+.partners-hero .lead { max-width: 39ch; }
+.partners-hero-card { background: var(--cmp-surface); }
+
+.partner-category-card {
+  display: block;
+  padding: 0;
+  color: var(--cmp-dark);
+  text-decoration: none;
+}
+.partner-category-photo {
+  aspect-ratio: 16 / 10;
+  background: var(--cmp-primary-lt) center / cover no-repeat;
+}
+.partner-category-photo--petshop { background-image: url('../images/parceiros-petshop.webp'); }
+.partner-category-photo--clinica { background-image: url('../images/parceiros-clinica.webp'); }
+.partner-category-photo--hotel { background-image: url('../images/parceiros-hotel.webp'); }
+.partner-category-photo--adestrador { background-image: url('../images/parceiros-adestrador.webp'); }
+.partner-category-copy { position: relative; padding: 1rem 2.35rem 1rem 1rem; }
+.partner-category-copy > .bi { position: absolute; top: 1.05rem; right: 1rem; color: var(--cmp-primary); }
+
+.partners-directory { scroll-margin-top: 4.75rem; }
+.partners-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .75rem;
+  padding: 1rem;
+  background: var(--cmp-surface);
+  border: 1px solid var(--cmp-border);
+  border-radius: var(--cmp-radius-lg);
+}
+.partners-filters .form-label { margin-bottom: .35rem; font-weight: 600; }
+.partners-filters :is(.form-control, .form-select, .btn) { min-height: 44px; }
+.partner-category-card:focus-visible,
+.partners-filters :focus-visible {
+  outline: 2px solid var(--cmp-navy);
+  outline-offset: 3px;
+}
+.partners-directory .partner-card-header { flex-wrap: wrap; }
+.partners-directory .partner-card-title { overflow-wrap: anywhere; }
+.partners-empty {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--cmp-surface);
+  border: 1px solid var(--cmp-border);
+  border-radius: var(--cmp-radius-lg);
+}
+.partners-empty > .bi { display: inline-block; margin-bottom: .75rem; color: var(--cmp-primary); font-size: 1.65rem; }
+
+@media (max-width: 991.98px) {
+  .partners-hero {
+    background-image:
+      linear-gradient(100deg, rgba(16, 24, 40, .96) 10%, rgba(16, 24, 40, .54) 100%),
+      url('../images/parceiros-destaque.webp');
+    background-position: center, 68% top;
+  }
+}
+@media (max-width: 575.98px) {
+  .partners-filters { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-category-card { transition: none; }
+  .partner-category-card:hover { transform: none; }
+}
