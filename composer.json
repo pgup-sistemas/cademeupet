@@ -2,8 +2,8 @@
   "name": "pgup-sistemas/cademeupet",
   "type": "project",
   "require": {
-    "php": ">=7.2",
+    "php": ">=8.2",
     "efipay/sdk-php-apis-efi": "^1.0",
-    "dompdf/dompdf": "^2.0"
+    "dompdf/dompdf": "^3.1"
   }
 }

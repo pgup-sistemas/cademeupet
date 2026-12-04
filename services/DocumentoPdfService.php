@@ -36,13 +36,30 @@ class DocumentoPdfService
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
-        $nomeArquivo = $prefixoArquivo . '_' . $documento['id'] . '_' . time() . '.pdf';
+        $nomeArquivo = $prefixoArquivo . '_' . $documento['id'] . '_' . bin2hex(random_bytes(12)) . '.pdf';
         $dirDestino = BASE_PATH . '/uploads/documentos';
-        if (!is_dir($dirDestino)) {
-            @mkdir($dirDestino, 0755, true);
+        if (!is_dir($dirDestino) && !@mkdir($dirDestino, 0755, true) && !is_dir($dirDestino)) {
+            throw new RuntimeException('Não foi possível criar a pasta de documentos.');
         }
-        file_put_contents($dirDestino . '/' . $nomeArquivo, $dompdf->output());
+
+        $pdf = $dompdf->output();
+        $temporario = $dirDestino . '/' . $nomeArquivo . '.tmp';
+        if (@file_put_contents($temporario, $pdf) !== strlen($pdf) ||
+            !@rename($temporario, $dirDestino . '/' . $nomeArquivo)) {
+            if (is_file($temporario)) {
+                @unlink($temporario);
+            }
+            throw new RuntimeException('Não foi possível persistir o PDF.');
+        }
 
         return $nomeArquivo;
+    }
+
+    public function remover(string $nomeArquivo): void
+    {
+        $caminho = BASE_PATH . '/uploads/documentos/' . basename($nomeArquivo);
+        if (is_file($caminho)) {
+            @unlink($caminho);
+        }
     }
 }

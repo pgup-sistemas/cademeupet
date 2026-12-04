@@ -7,7 +7,7 @@
 
 - [ ] Subdomínio/domínio apontado para o servidor de hospedagem
 - [ ] SSL/HTTPS ativo (Let's Encrypt ou da hospedagem) — `config.php` força cookies `secure` em produção, sem HTTPS o login quebra
-- [ ] PHP ≥ 7.2 (testado em 8.2) com extensões: `pdo_mysql`, `curl`, `mbstring`, `openssl`, `gd`, `zip`
+- [ ] PHP 8.2 ou superior com extensões: `pdo_mysql`, `curl`, `mbstring`, `openssl`, `gd`, `zip`
 - [ ] Apache com `mod_rewrite` habilitado
 
 ## 2. Banco de dados (MySQL)
@@ -68,7 +68,7 @@
 
 ## 9. Composer
 
-- [ ] Rodar `composer install --no-dev` no servidor (ou subir `vendor/` inteiro via FileZilla)
+- [ ] Rodar `composer install --no-dev` no servidor ou incluir no pacote de deploy o `vendor/` gerado a partir de `composer.lock`.
 
 ## 10. O que NÃO subir para produção
 

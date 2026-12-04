@@ -205,10 +205,11 @@ class TermoAdocaoController
             return $resultado;
         }
 
-        auditLog('assinar_termo_adocao', 'termos_adocao', $termoId);
-        $this->finalizarSeCompleto($termoId);
+        if (empty($resultado['ja_assinado'])) {
+            auditLog('assinar_termo_adocao', 'termos_adocao', $termoId);
+        }
 
-        return ['success' => true];
+        return $this->finalizarSeCompleto($termoId);
     }
 
     /** Parceiro (petshop/clínica) confirma que testemunhou a entrega do pet. */
@@ -236,10 +237,11 @@ class TermoAdocaoController
             return $resultado;
         }
 
-        auditLog('testemunhar_termo_adocao', 'termos_adocao', $termoId);
-        $this->finalizarSeCompleto($termoId);
+        if (empty($resultado['ja_assinado'])) {
+            auditLog('testemunhar_termo_adocao', 'termos_adocao', $termoId);
+        }
 
-        return ['success' => true];
+        return $this->finalizarSeCompleto($termoId);
     }
 
     public function recusar(int $termoId, int $usuarioId): array
@@ -259,7 +261,7 @@ class TermoAdocaoController
         return ['success' => true];
     }
 
-    private function finalizarSeCompleto(int $termoId): void
+    private function finalizarSeCompleto(int $termoId): array
     {
         $termo = $this->termoModel->buscarPorId($termoId);
         $papeisObrigatorios = ['adotante_responsavel'];
@@ -268,15 +270,41 @@ class TermoAdocaoController
         }
 
         if (!$this->assinaturaModel->todosPapeisObrigatoriosAssinados((int)$termo['documento_id'], $papeisObrigatorios)) {
-            return;
+            return ['success' => true];
         }
 
-        $documento = $this->documentoModel->buscarPorId((int)$termo['documento_id']);
-        $assinaturas = $this->assinaturaModel->listarPorDocumento((int)$termo['documento_id']);
-        $pdfPath = $this->pdfService->gerarESalvar($documento, $assinaturas, 'termo_adocao');
+        $pdfPath = null;
+        try {
+            $this->db->beginTransaction();
+            $documento = $this->db->fetchOne('SELECT * FROM documentos WHERE id = ? FOR UPDATE', [(int)$termo['documento_id']]);
+            if ($documento['status'] === 'revogado') {
+                $this->db->rollback();
+                return ['success' => false, 'error' => 'O documento foi revogado.'];
+            }
 
-        $this->documentoModel->marcarAssinado((int)$termo['documento_id'], $pdfPath);
-        $this->termoModel->atualizarStatus($termoId, 'assinado');
+            if ($documento['status'] !== 'assinado') {
+                $assinaturas = $this->assinaturaModel->listarPorDocumento((int)$documento['id']);
+                $pdfPath = $this->pdfService->gerarESalvar($documento, $assinaturas, 'termo_adocao');
+                if (!$this->documentoModel->marcarAssinado((int)$documento['id'], $pdfPath)) {
+                    throw new RuntimeException('Falha ao atualizar o documento.');
+                }
+            }
+            if (!$this->termoModel->atualizarStatus($termoId, 'assinado')) {
+                throw new RuntimeException('Falha ao atualizar o termo.');
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->getConnection()->inTransaction()) {
+                $this->db->rollback();
+            }
+            if ($pdfPath !== null) {
+                $this->pdfService->remover($pdfPath);
+            }
+            error_log('[TermoAdocao] Falha ao finalizar termo ' . $termoId . ': ' . $e->getMessage());
+            return ['success' => false, 'error' => 'A assinatura foi registrada. Tente novamente para finalizar o PDF.'];
+        }
+
+        return ['success' => true];
     }
 
     private function renderizarConteudo(array $dados): string

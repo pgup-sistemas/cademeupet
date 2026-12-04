@@ -184,13 +184,37 @@ class LaudoController
             return $resultado;
         }
 
-        auditLog('assinar_laudo', 'laudos', $laudoId);
+        if (empty($resultado['ja_assinado'])) {
+            auditLog('assinar_laudo', 'laudos', $laudoId);
+        }
 
-        // Papel obrigatório único: assinar já finaliza o documento.
-        $documento = $this->documentoModel->buscarPorId((int)$laudo['documento_id']);
-        $assinaturas = $this->assinaturaModel->listarPorDocumento((int)$laudo['documento_id']);
-        $pdfPath = $this->pdfService->gerarESalvar($documento, $assinaturas, $laudo['tipo']);
-        $this->documentoModel->marcarAssinado((int)$laudo['documento_id'], $pdfPath);
+        $pdfPath = null;
+        try {
+            $this->db->beginTransaction();
+            $documento = $this->db->fetchOne('SELECT * FROM documentos WHERE id = ? FOR UPDATE', [(int)$laudo['documento_id']]);
+            if ($documento['status'] === 'revogado') {
+                $this->db->rollback();
+                return ['success' => false, 'error' => 'O documento foi revogado.'];
+            }
+
+            if ($documento['status'] !== 'assinado') {
+                $assinaturas = $this->assinaturaModel->listarPorDocumento((int)$documento['id']);
+                $pdfPath = $this->pdfService->gerarESalvar($documento, $assinaturas, $laudo['tipo']);
+                if (!$this->documentoModel->marcarAssinado((int)$documento['id'], $pdfPath)) {
+                    throw new RuntimeException('Falha ao atualizar o documento.');
+                }
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->getConnection()->inTransaction()) {
+                $this->db->rollback();
+            }
+            if ($pdfPath !== null) {
+                $this->pdfService->remover($pdfPath);
+            }
+            error_log('[Laudo] Falha ao finalizar laudo ' . $laudoId . ': ' . $e->getMessage());
+            return ['success' => false, 'error' => 'A assinatura foi registrada. Tente novamente para finalizar o PDF.'];
+        }
 
         return ['success' => true];
     }

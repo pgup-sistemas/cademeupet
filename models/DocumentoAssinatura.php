@@ -31,42 +31,50 @@ class DocumentoAssinatura
         ?string $ipAddress,
         ?string $userAgent
     ): array {
-        $documento = $this->documentoModel->buscarPorId($documentoId);
-        if (!$documento) {
-            return ['success' => false, 'error' => 'Documento não encontrado.'];
-        }
-        if ($documento['status'] === 'revogado') {
-            return ['success' => false, 'error' => 'Este documento foi revogado.'];
-        }
-        if ($documento['status'] === 'assinado') {
-            return ['success' => false, 'error' => 'Este documento já está totalmente assinado.'];
-        }
+        $this->db->beginTransaction();
+        try {
+            $documento = $this->db->fetchOne('SELECT * FROM documentos WHERE id = ? FOR UPDATE', [$documentoId]);
+            if (!$documento) {
+                return ['success' => false, 'error' => 'Documento não encontrado.'];
+            }
+            if ($documento['status'] === 'revogado') {
+                return ['success' => false, 'error' => 'Este documento foi revogado.'];
+            }
+            if ($documento['status'] === 'assinado') {
+                return ['success' => false, 'error' => 'Este documento já está totalmente assinado.'];
+            }
 
-        $jaAssinouEssePapel = $this->db->fetchOne(
-            'SELECT id FROM documento_assinaturas WHERE documento_id = ? AND usuario_id = ? AND papel = ?',
-            [$documentoId, $usuarioId, $papel]
-        );
-        if ($jaAssinouEssePapel) {
-            return ['success' => false, 'error' => 'Você já assinou este documento neste papel.'];
+            $jaAssinouEssePapel = $this->db->fetchOne(
+                'SELECT id FROM documento_assinaturas WHERE documento_id = ? AND usuario_id = ? AND papel = ?',
+                [$documentoId, $usuarioId, $papel]
+            );
+            if ($jaAssinouEssePapel) {
+                return ['success' => true, 'ja_assinado' => true];
+            }
+
+            // Trava o conteúdo na primeira assinatura (rascunho -> aguardando_assinaturas).
+            if ($documento['status'] === 'rascunho') {
+                $this->documentoModel->marcarAguardandoAssinaturas($documentoId);
+                $documento = $this->documentoModel->buscarPorId($documentoId);
+            }
+
+            $this->db->insert('documento_assinaturas', [
+                'documento_id'        => $documentoId,
+                'usuario_id'          => $usuarioId,
+                'papel'               => $papel,
+                'identificacao_extra' => $identificacaoExtra,
+                'hash_no_momento'     => $documento['hash_conteudo'],
+                'ip_address'          => $ipAddress,
+                'user_agent'          => $userAgent ? mb_substr($userAgent, 0, 255) : null,
+            ]);
+
+            $this->db->commit();
+            return ['success' => true];
+        } finally {
+            if ($this->db->getConnection()->inTransaction()) {
+                $this->db->rollback();
+            }
         }
-
-        // Trava o conteúdo na primeira assinatura (rascunho -> aguardando_assinaturas).
-        if ($documento['status'] === 'rascunho') {
-            $this->documentoModel->marcarAguardandoAssinaturas($documentoId);
-            $documento = $this->documentoModel->buscarPorId($documentoId);
-        }
-
-        $this->db->insert('documento_assinaturas', [
-            'documento_id'        => $documentoId,
-            'usuario_id'          => $usuarioId,
-            'papel'               => $papel,
-            'identificacao_extra' => $identificacaoExtra,
-            'hash_no_momento'     => $documento['hash_conteudo'],
-            'ip_address'          => $ipAddress,
-            'user_agent'          => $userAgent ? mb_substr($userAgent, 0, 255) : null,
-        ]);
-
-        return ['success' => true];
     }
 
     public function listarPorDocumento(int $documentoId): array
