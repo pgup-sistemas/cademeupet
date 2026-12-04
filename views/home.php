@@ -236,39 +236,34 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<!-- Como Funciona -->
-<div class="how-it-works-section py-5 bg-light">
+<section class="how-it-works-section" aria-labelledby="home-how-title">
     <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="h3 fw-bold">Como Funciona?</h2>
-            <p class="text-muted">É simples e rápido!</p>
-        </div>
-        
-        <div class="row text-center">
-            <div class="col-md-4 mb-4">
-                <div class="step-card">
-                    <div class="step-icon"><i class="fa-solid fa-file-pen"></i></div>
-                    <h4>Publique</h4>
-                    <p>Cadastre o pet perdido ou encontrado com foto e localização</p>
+        <h2 id="home-how-title" class="h3 text-center mb-4">Como funciona</h2>
+        <ol class="home-steps list-unstyled mb-0" role="list">
+            <li class="step-card">
+                <span class="home-step-icon" aria-hidden="true"><i class="bi bi-camera"></i></span>
+                <div class="home-step-copy">
+                    <h3>Publique</h3>
+                    <p>Adicione uma foto e informe onde o pet foi visto.</p>
                 </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="step-card">
-                    <div class="step-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-                    <h4>Busque</h4>
-                    <p>Pessoas procuram por pets na sua região</p>
+            </li>
+            <li class="step-card">
+                <span class="home-step-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                <div class="home-step-copy">
+                    <h3>Busque</h3>
+                    <p>Confira os anúncios de pets da sua região.</p>
                 </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="step-card">
-                    <div class="step-icon"><i class="fa-solid fa-heart"></i></div>
-                    <h4>Reúna</h4>
-                    <p>Conecte pets com suas famílias novamente!</p>
+            </li>
+            <li class="step-card">
+                <span class="home-step-icon" aria-hidden="true"><i class="bi bi-house-heart"></i></span>
+                <div class="home-step-copy">
+                    <h3>Combine o reencontro</h3>
+                    <p>Entre em contato com quem publicou o anúncio.</p>
                 </div>
-            </div>
-        </div>
+            </li>
+        </ol>
     </div>
-</div>
+</section>
 
 <!-- Parceiros CTA (discreto) -->
 <div class="partners-cta-home py-4">

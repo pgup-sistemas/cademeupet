@@ -317,27 +317,6 @@ body {
     font-size: 0.9em;
 }
 
-/* ═══════════════════════════════════════════════ */
-/* STEP CARDS (Como Funciona) */
-/* ═══════════════════════════════════════════════ */
-.how-it-works-section {
-    background: var(--bg-light);
-}
-
-.step-card {
-    text-align: center;
-    padding: 30px 20px;
-    background: white;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    transition: all var(--transition-normal);
-}
-
-.step-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-md);
-}
-
 .step-icon {
     font-size: 4em;
     margin-bottom: 20px;
