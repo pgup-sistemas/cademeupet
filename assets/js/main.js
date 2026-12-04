@@ -626,7 +626,7 @@ function updateDonationState(partial) {
 // ═══════════════════════════════════════════════
 // EXPORT GLOBAL
 // ═══════════════════════════════════════════════
-window.Cadê Meu Pet? = {
+window.CadeMeuPet = {
     showToast,
     showLoading,
     hideLoading,

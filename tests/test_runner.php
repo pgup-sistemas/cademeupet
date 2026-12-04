@@ -154,7 +154,8 @@ class FakeAuthDatabase
 
 addTest('Limite de anúncios ativos impede novas publicações', function () {
     $fakeAnuncioModel = new FakeAnuncioModel();
-    $fakeAnuncioModel->countActive = MAX_ACTIVE_ADS_PER_USER;
+    $maxAtivos = (int)getConfig('max_anuncios', (string)MAX_ACTIVE_ADS_PER_USER);
+    $fakeAnuncioModel->countActive = $maxAtivos;
     $fakeUsuarioModel = new FakeUsuarioModel([
         'id' => 1,
         'email_confirmado' => 1,
@@ -189,7 +190,7 @@ addTest('Limite de anúncios ativos impede novas publicações', function () {
     assertTrue(!$result['success'], 'O resultado deveria indicar falha.');
     $exists = false;
     foreach ($result['errors'] as $error) {
-        if (strpos($error, (string)MAX_ACTIVE_ADS_PER_USER) !== false) {
+        if (strpos($error, (string)$maxAtivos) !== false) {
             $exists = true;
             break;
         }

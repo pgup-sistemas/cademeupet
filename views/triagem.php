@@ -14,6 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $resposta = $controller->iniciarTriagem($_POST, $usuarioId);
         if (!empty($resposta['success'])) {
+            if ($usuarioId === null) {
+                $_SESSION['triagens_anonimas'][(int)$resposta['id']] = true;
+            }
             setFlashMessage('Triagem concluída. Veja abaixo a orientação.', MSG_SUCCESS);
             redirect('/triagem?resultado=' . (int)$resposta['id']);
         } else {
@@ -25,10 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (!empty($_GET['resultado'])) {
     $solicitacaoId = (int)$_GET['resultado'];
     $resultado = $controller->buscarResultado($solicitacaoId);
-    // Só mostra o resultado para quem criou (logado) ou dentro da mesma sessão anônima
-    // não temos como validar posse de solicitação anônima além do id opaco — aceitável no MVP.
-    if ($resultado && $usuarioId !== null && $resultado['usuario_id'] !== null && (int)$resultado['usuario_id'] !== $usuarioId) {
-        $resultado = null;
+    if ($resultado) {
+        $podeVisualizar = $resultado['usuario_id'] === null
+            ? !empty($_SESSION['triagens_anonimas'][$solicitacaoId])
+            : $usuarioId === (int)$resultado['usuario_id'];
+        if (!$podeVisualizar) {
+            $resultado = null;
+        }
     }
 }
 

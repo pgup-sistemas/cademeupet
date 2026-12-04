@@ -14,5 +14,5 @@ ALTER TABLE `anuncios`
   ADD KEY IF NOT EXISTS `idx_anuncio_parceiro` (`parceiro_perfil_id`);
 
 ALTER TABLE `anuncios`
-  ADD CONSTRAINT IF NOT EXISTS `fk_anuncio_parceiro` FOREIGN KEY (`parceiro_perfil_id`)
+  ADD CONSTRAINT `fk_anuncio_parceiro` FOREIGN KEY IF NOT EXISTS (`parceiro_perfil_id`)
     REFERENCES `parceiro_perfis` (`id`) ON DELETE SET NULL;

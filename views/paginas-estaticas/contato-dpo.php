@@ -1,4 +1,6 @@
-﻿<?php
+<?php
+require_once __DIR__ . '/../../config.php';
+
 $pageTitle = 'Contato do Encarregado de Proteção de Dados (DPO)';
 $breadcrumbs = [
     ['label' => 'Início',        'url' => BASE_URL],

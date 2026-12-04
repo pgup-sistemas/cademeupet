@@ -898,9 +898,14 @@ try {
     }
     out("");
 
-    // ── 39. parceiro_inscricoes: tipo_documento + numero_documento ──────
-    out("[" . (++$passo) . "/$totalPassos] Colunas de documento em parceiro_inscricoes");
-    foreach (['tipo_documento' => "enum('cpf','cnpj') NULL DEFAULT NULL", 'numero_documento' => "varchar(20) NULL DEFAULT NULL"] as $coluna => $definicao) {
+    // ── 39. parceiro_inscricoes: documento e telefone ──────────────────
+    out("[" . (++$passo) . "/$totalPassos] Colunas de documento e telefone em parceiro_inscricoes");
+    $colunasInscricao = [
+        'tipo_documento' => "enum('cpf','cnpj') NULL DEFAULT NULL",
+        'numero_documento' => "varchar(20) NULL DEFAULT NULL",
+        'telefone' => "varchar(20) NULL DEFAULT NULL",
+    ];
+    foreach ($colunasInscricao as $coluna => $definicao) {
         if (columnExists($db, 'parceiro_inscricoes', $coluna)) {
             out("  parceiro_inscricoes.$coluna já existe.");
         } else {

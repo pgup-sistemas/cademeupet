@@ -22,6 +22,8 @@ AddCharset UTF-8 .php .html .htm .css .js .json .xml .txt
     # Include local env file (uncomment if you will upload `.htaccess.env` to the server and your host allows Include)
     # Include .htaccess.env
 
+    RewriteRule ^(?:includes|config|vendor|\.git|secrets|scripts|tests|dev|docs|logs|cache)(?:/|$) - [F,L]
+
     # Ignorar arquivos e diretórios reais
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
@@ -113,11 +115,11 @@ AddCharset UTF-8 .php .html .htm .css .js .json .xml .txt
 
     # Rotas de ação
     RewriteRule ^denunciar-anuncio/?$ denunciar-anuncio.php [L,QSA]
-    RewriteRule ^excluir-anuncio/?$ views/excluir-anuncio.php [L,QSA]
-    RewriteRule ^marcar-resolvido/?$ views/marcar-resolvido.php [L,QSA]
+    RewriteRule ^excluir-anuncio/?$ excluir-anuncio.php [L,QSA]
+    RewriteRule ^marcar-resolvido/?$ marcar-resolvido.php [L,QSA]
     RewriteRule ^marcar-ativo/?$ marcar-ativo.php [L,QSA]
     RewriteRule ^renovar-anuncio/?$ renovar-anuncio.php [L,QSA]
-    RewriteRule ^favorito/toggle/?$ views/favorito_toggle.php [L,QSA]
+    RewriteRule ^favorito/toggle/?$ favorito_toggle.php [L,QSA]
 
     # Rotas de autenticação e email
     RewriteRule ^reenviar-confirmacao/?$ views/reenviar-confirmacao.php [L,QSA]
@@ -168,12 +170,6 @@ Options -Indexes
         Deny from all
     </FilesMatch>
 </IfModule> 
-
-# Proteger diretórios sensíveis
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^(includes|config|vendor|\.git|secrets)/.*$ - [F,L]
-</IfModule>
 
 # Cache de assets
 <IfModule mod_expires.c>

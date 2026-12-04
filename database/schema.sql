@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS `parceiro_inscricoes` (
   `cidade` varchar(100) NOT NULL,
   `estado` varchar(2) NOT NULL,
   `mensagem` text DEFAULT NULL,
+  `telefone` varchar(20) DEFAULT NULL,
   `status` enum('pendente','aprovada','recusada') NOT NULL DEFAULT 'pendente',
   `aprovada_em` datetime DEFAULT NULL,
   `recusada_em` datetime DEFAULT NULL,
