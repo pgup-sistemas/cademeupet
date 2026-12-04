@@ -27,7 +27,9 @@
 
 ## 3. Arquivo `.env` (nunca commitar; usar `.env.example` como base)
 
-- [ ] `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`
+- [ ] `APP_ENV=production` e `BASE_URL` com a URL pública. Site e comandos CLI usam os mesmos valores.
+- [ ] `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`
+- [ ] `EFI_SANDBOX=false` para produção. Em homologação, usar `EFI_SANDBOX=true`, certificado e webhook próprios.
 - [ ] `EFI_CLIENT_ID`, `EFI_CLIENT_SECRET`, `EFI_PIX_KEY`, `EFI_WEBHOOK_TOKEN`, `EFI_BILLING_WEBHOOK_TOKEN`
 - [ ] `EFI_CERTIFICATE_PATH` (setar explicitamente — não depender do default em `config.php`), `EFI_CERTIFICATE_PASSWORD`
 - [ ] `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`

@@ -10,7 +10,7 @@ class Database {
     
     private function __construct() {
         try {
-            $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
+            $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
             
             $options = [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -23,7 +23,14 @@ class Database {
             
         } catch (PDOException $e) {
             error_log("Erro de conexão: " . $e->getMessage());
-            die("Erro ao conectar com o banco de dados. Tente novamente mais tarde.");
+            $mensagem = "Erro ao conectar com o banco de dados. Tente novamente mais tarde.";
+            if (PHP_SAPI === 'cli') {
+                fwrite(STDERR, $mensagem . PHP_EOL);
+                exit(1);
+            }
+
+            http_response_code(503);
+            exit($mensagem);
         }
     }
     

@@ -5,13 +5,46 @@
  */
 
 // ═══════════════════════════════════════════════
-// DETECÇÃO DE AMBIENTE (deve vir primeiro)
+// LEITOR DE VARIÁVEIS DE AMBIENTE (.env)
+// ═══════════════════════════════════════════════
+if (!function_exists('envValue')) {
+    function envValue(string $key, $default = '') {
+        static $vars = null;
+        if ($vars === null) {
+            $vars = [];
+            $envFile = __DIR__ . '/.env';
+            if (file_exists($envFile) && is_readable($envFile)) {
+                foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+                    $line = trim($line);
+                    if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) continue;
+                    [$k, $v] = array_map('trim', explode('=', $line, 2));
+                    $v = preg_replace('/^"(.*)"$/s', '$1', $v);
+                    $v = preg_replace("/^'(.*)'$/s", '$1', $v);
+                    $vars[$k] = $v;
+                }
+            }
+        }
+        $fromEnv = getenv($key);
+        if ($fromEnv !== false) return $fromEnv;
+        return $vars[$key] ?? $default;
+    }
+}
+
+// ═══════════════════════════════════════════════
+// DETECÇÃO DE AMBIENTE
 // ═══════════════════════════════════════════════
 $_httpHost = $_SERVER['HTTP_HOST'] ?? '';
 $_hostLocal = preg_match('/^(localhost|127\.0\.0\.1|\[::1\]|cademeupet\.local)(?::[0-9]{1,5})?$/iD', $_httpHost) === 1;
 $_isLocal = php_sapi_name() === 'cli'
     || $_hostLocal
     || in_array($_SERVER['SERVER_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+$_appEnv = strtolower(trim((string)envValue('APP_ENV')));
+$_isLocal = match ($_appEnv) {
+    '' => $_isLocal,
+    'development' => true,
+    'production' => false,
+    default => throw new RuntimeException('APP_ENV deve ser development ou production.'),
+};
 define('IS_LOCAL', $_isLocal);
 
 // Encoding UTF-8 em toda a aplicação
@@ -50,47 +83,24 @@ if ($_isLocal) {
 date_default_timezone_set('America/Porto_Velho');
 
 // ═══════════════════════════════════════════════
-// LEITOR DE VARIÁVEIS DE AMBIENTE (.env)
-// Definido aqui para estar disponível em todas as seções abaixo.
-// ═══════════════════════════════════════════════
-if (!function_exists('envValue')) {
-    function envValue(string $key, $default = '') {
-        static $vars = null;
-        if ($vars === null) {
-            $vars = [];
-            $envFile = __DIR__ . '/.env';
-            if (file_exists($envFile) && is_readable($envFile)) {
-                foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-                    $line = trim($line);
-                    if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) continue;
-                    [$k, $v] = array_map('trim', explode('=', $line, 2));
-                    $v = preg_replace('/^"(.*)"$/s', '$1', $v);
-                    $v = preg_replace("/^'(.*)'$/s", '$1', $v);
-                    $vars[$k] = $v;
-                    @putenv("$k=$v");
-                    $_ENV[$k] = $v;
-                }
-            }
-        }
-        $fromEnv = getenv($key);
-        if ($fromEnv !== false) return $fromEnv;
-        return $vars[$key] ?? $default;
-    }
-}
-
-// ═══════════════════════════════════════════════
 // BANCO DE DADOS
 // ═══════════════════════════════════════════════
-define('DB_HOST',    IS_LOCAL ? 'localhost'    : envValue('DB_HOST',    ''));
-define('DB_NAME',    IS_LOCAL ? 'cademeupet'   : envValue('DB_NAME',    'cademeupet'));
-define('DB_USER',    IS_LOCAL ? 'root'         : envValue('DB_USER',    ''));
-define('DB_PASS',    IS_LOCAL ? ''             : envValue('DB_PASS',    ''));
+define('DB_HOST', envValue('DB_HOST', IS_LOCAL ? 'localhost' : ''));
+define('DB_NAME', envValue('DB_NAME', 'cademeupet'));
+define('DB_USER', envValue('DB_USER', IS_LOCAL ? 'root' : ''));
+define('DB_PASS', envValue('DB_PASS', ''));
+define('DB_PORT', (int)envValue('DB_PORT', 3306));
 define('DB_CHARSET', 'utf8mb4');
 
 // ═══════════════════════════════════════════════
 // MODO SANDBOX vs PRODUÇÃO
 // ═══════════════════════════════════════════════
-define('EFI_SANDBOX', false); // true = Testes (Homologação), false = Produção
+$_efiSandbox = filter_var(envValue('EFI_SANDBOX', false), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+if ($_efiSandbox === null) {
+    throw new RuntimeException('EFI_SANDBOX deve ser true ou false.');
+}
+define('EFI_SANDBOX', $_efiSandbox);
+unset($_efiSandbox);
 
 // ═══════════════════════════════════════════════
 // CAMINHOS DO SISTEMA
@@ -98,8 +108,10 @@ define('EFI_SANDBOX', false); // true = Testes (Homologação), false = Produç�
 define('BASE_PATH', __DIR__);
 $_esquemaLocal = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
 $_origemLocal = $_esquemaLocal . '://' . ($_hostLocal ? $_httpHost : 'localhost');
-define('BASE_URL', IS_LOCAL ? $_origemLocal . '/cademeupet' : 'https://cademeupet.pageup.net.br');
-unset($_isLocal, $_httpHost, $_hostLocal, $_esquemaLocal, $_origemLocal);
+$_baseUrlPadrao = IS_LOCAL ? $_origemLocal . '/cademeupet' : 'https://cademeupet.pageup.net.br';
+$_baseUrlConfigurada = trim((string)envValue('BASE_URL'));
+define('BASE_URL', rtrim($_baseUrlConfigurada !== '' ? $_baseUrlConfigurada : $_baseUrlPadrao, '/'));
+unset($_isLocal, $_appEnv, $_httpHost, $_hostLocal, $_esquemaLocal, $_origemLocal, $_baseUrlPadrao, $_baseUrlConfigurada);
 
 // Informações de SEO do site
 define('SITE_NAME', 'Cadê Meu Pet?');
@@ -152,7 +164,7 @@ define('EFI_WEBHOOK_TOKEN', envValue('EFI_WEBHOOK_TOKEN', ''));
 // Nota: envValue retorna '' quando a chave existe mas está vazia no .env,
 // por isso checamos explicitamente e aplicamos o default manual.
 $__efiCertPath = trim((string)envValue('EFI_CERTIFICATE_PATH', ''));
-if ($__efiCertPath === '') {
+if ($__efiCertPath === '' && !EFI_SANDBOX) {
     $__efiSecretsDir = __DIR__ . DIRECTORY_SEPARATOR . 'secrets' . DIRECTORY_SEPARATOR;
     // Nomes possíveis do certificado, do mais novo para o mais antigo (o arquivo
     // físico não é renomeado automaticamente quando o projeto muda de marca/nome).
@@ -209,7 +221,7 @@ define('EFI_CERTIFICATE_PASSWORD', envValue('EFI_CERTIFICATE_PASSWORD', ''));
 // === SPLIT PAYMENTS (Opcional) ===
 // Habilite e forneça regras em JSON via .env ou variáveis de ambiente.
 // Exemplo de JSON: [{"recipient_id":"12345","percentage":50},{"recipient_id":"67890","percentage":50}]
-define('EFI_SPLIT_ENABLED', (bool)envValue('EFI_SPLIT_ENABLED', false));
+define('EFI_SPLIT_ENABLED', filter_var(envValue('EFI_SPLIT_ENABLED', false), FILTER_VALIDATE_BOOLEAN));
 define('EFI_SPLIT_RULES_JSON', envValue('EFI_SPLIT_RULES_JSON', ''));
 
 // URLs Base conforme documentação oficial
@@ -223,7 +235,7 @@ define('EFI_PIX_DESCRIPTION', envValue('EFI_PIX_DESCRIPTION', 'Doação para Cad
 define('EFI_PIX_NOTIFICATION_URL', (function() {
     $fromEnv = trim((string)envValue('EFI_PIX_NOTIFICATION_URL', ''));
     if ($fromEnv !== '') return $fromEnv;
-    return rtrim(IS_LOCAL ? 'https://cademeupet.pageup.net.br' : BASE_URL, '/') . '/api/efi-webhook';
+    return IS_LOCAL || EFI_SANDBOX ? '' : BASE_URL . '/api/efi-webhook';
 })());
 
 define('DONATION_MODAL_TITLE', 'Ajude a manter o Cadê Meu Pet? ativo!');
