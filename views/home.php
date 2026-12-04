@@ -240,23 +240,26 @@ include __DIR__ . '/../includes/header.php';
     <div class="container">
         <h2 id="home-how-title" class="h3 text-center mb-4">Como funciona</h2>
         <ol class="home-steps list-unstyled mb-0" role="list">
-            <li class="step-card">
-                <span class="home-step-icon" aria-hidden="true"><i class="bi bi-camera"></i></span>
+            <li class="step-card step-card-publique">
+                <div class="home-card-photo" aria-hidden="true"></div>
                 <div class="home-step-copy">
+                    <span class="home-step-icon" aria-hidden="true"><i class="bi bi-camera"></i></span>
                     <h3>Publique</h3>
                     <p>Adicione uma foto e informe onde o pet foi visto.</p>
                 </div>
             </li>
-            <li class="step-card">
-                <span class="home-step-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+            <li class="step-card step-card-busque">
+                <div class="home-card-photo" aria-hidden="true"></div>
                 <div class="home-step-copy">
+                    <span class="home-step-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
                     <h3>Busque</h3>
                     <p>Confira os anúncios de pets da sua região.</p>
                 </div>
             </li>
-            <li class="step-card">
-                <span class="home-step-icon" aria-hidden="true"><i class="bi bi-house-heart"></i></span>
+            <li class="step-card step-card-reencontro">
+                <div class="home-card-photo" aria-hidden="true"></div>
                 <div class="home-step-copy">
+                    <span class="home-step-icon" aria-hidden="true"><i class="bi bi-house-heart"></i></span>
                     <h3>Combine o reencontro</h3>
                     <p>Entre em contato com quem publicou o anúncio.</p>
                 </div>
@@ -270,7 +273,8 @@ include __DIR__ . '/../includes/header.php';
         <h2 id="home-offers-title" class="h3 mb-4">Mais para você e seu pet</h2>
 
         <div class="home-offers-grid">
-            <article class="home-offer">
+            <article class="home-offer home-offer-parceiros">
+                <div class="home-card-photo" aria-hidden="true"></div>
                 <span class="home-offer-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
                 <div>
                     <h3>Serviços pet na sua região</h3>
@@ -281,6 +285,7 @@ include __DIR__ . '/../includes/header.php';
                 </a>
             </article>
             <article class="home-offer home-offer-petlove">
+                <div class="home-card-photo" aria-hidden="true"></div>
                 <span class="home-offer-icon" aria-hidden="true"><i class="bi bi-heart"></i></span>
                 <div>
                     <h3>Pet Love</h3>

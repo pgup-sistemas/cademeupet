@@ -408,16 +408,34 @@ a:hover { color: var(--cmp-primary-dk); }
   gap: clamp(.75rem, 2vw, 1.25rem);
 }
 
-.step-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: .875rem;
-  padding: clamp(1rem, 2.4vw, 1.5rem);
-  background: var(--cmp-surface);
-  border: 1px solid var(--cmp-border);
+.home-steps .step-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: #fff7ef;
+  border: 1px solid #eee6df;
   border-radius: var(--cmp-radius-lg);
 }
+
+.home-card-photo {
+  width: 100%;
+  height: clamp(8rem, 13vw, 11rem);
+  background: #f7dfce center / cover no-repeat;
+}
+
+.step-card-publique .home-card-photo { background-image: url('../images/home-publique.webp'); }
+.step-card-busque .home-card-photo { background-image: url('../images/home-busque.webp'); }
+.step-card-reencontro .home-card-photo { background-image: url('../images/home-reencontro.webp'); background-position: center 32%; }
+
+.home-step-copy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: .75rem;
+  align-content: start;
+  padding: 1rem;
+}
+.home-step-copy .home-step-icon { grid-row: span 2; }
 
 .home-step-icon {
   display: grid;
@@ -447,11 +465,6 @@ a:hover { color: var(--cmp-primary-dk); }
 
 @media (min-width: 768px) {
   .home-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-  .step-card {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
 }
 
 /* Serviços e apoio na home */
@@ -473,13 +486,25 @@ a:hover { color: var(--cmp-primary-dk); }
 
 .home-offer {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   justify-items: start;
-  gap: .875rem;
-  padding: clamp(1rem, 3vw, 1.5rem);
-  background: var(--cmp-surface);
-  border: 1px solid var(--cmp-border);
+  gap: .7rem;
+  padding: 0 0 1rem;
+  overflow: hidden;
+  background: #fff7ef;
+  border: 1px solid #eee6df;
   border-radius: var(--cmp-radius-lg);
+}
+.home-offer > :not(.home-card-photo) { margin-inline: 1rem; }
+.home-offer .home-card-photo { height: clamp(9rem, 17vw, 14rem); }
+.home-offer-parceiros .home-card-photo {
+  background-image: url('../images/parceiros-destaque.webp');
+  background-position: center 58%;
+}
+.home-offer-petlove { background: #fff3f9; border-color: #f1e3ed; }
+.home-offer-petlove .home-card-photo {
+  background-image: url('../images/petlove-destaque.webp');
+  background-position: center 28%;
 }
 
 .home-offer-icon {
