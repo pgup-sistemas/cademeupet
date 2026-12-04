@@ -11,6 +11,7 @@ $assinaturaModel = new ParceiroAssinatura();
 $pagamentoModel = new ParceiroPagamento();
 $usuarioModel = new Usuario();
 
+$db = getDB();
 $adminId = (int)(getUserId() ?? 0);
 
 $tab = isset($_GET['tab']) ? (string)$_GET['tab'] : 'inscricoes';
@@ -27,11 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($acao === 'aprovar_inscricao') {
         $id = (int)($_POST['id'] ?? 0);
         try {
-            $inscricao = $inscricaoModel->findById($id);
-            if (!$inscricao) {
-                setFlashMessage('Inscrição não encontrada.', MSG_ERROR);
-                redirect('/admin/parceiros?tab=inscricoes');
+            $db->beginTransaction();
+            $registro = $db->fetchOne('SELECT status FROM parceiro_inscricoes WHERE id = ? FOR UPDATE', [$id]);
+            if (!$registro || !in_array($registro['status'], ['pendente', 'recusada'], true)) {
+                throw new DomainException('A inscrição já foi aprovada ou não existe.');
             }
+            $inscricao = $inscricaoModel->findById($id);
 
             $inscricaoModel->approve($id, $adminId);
 
@@ -60,9 +62,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'categoria' => $inscricao['categoria'],
                     'cidade' => $inscricao['cidade'],
                     'estado' => $inscricao['estado'],
+                    'telefone' => $inscricao['telefone'],
+                    'tipo_documento' => $inscricao['tipo_documento'],
+                    'numero_documento' => $inscricao['numero_documento'],
                     'publicado' => 0,
                 ]);
             }
+
+            $db->commit();
 
             $email = (string)($inscricao['email'] ?? '');
             if ($email !== '') {
@@ -86,6 +93,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             setFlashMessage('Inscrição aprovada. O usuário já pode configurar o perfil e pagamento.', MSG_SUCCESS);
             redirect('/admin/parceiros?tab=inscricoes');
         } catch (Throwable $e) {
+            if ($db->getConnection()->inTransaction()) {
+                $db->rollback();
+            }
+            if ($e instanceof DomainException) {
+                setFlashMessage($e->getMessage(), MSG_ERROR);
+                redirect('/admin/parceiros?tab=inscricoes');
+            }
             error_log('[Admin Parceiros] aprovar_inscricao: ' . $e->getMessage());
             setFlashMessage('Erro ao aprovar inscrição.', MSG_ERROR);
             redirect('/admin/parceiros?tab=inscricoes');
@@ -101,7 +115,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('/admin/parceiros?tab=inscricoes');
             }
 
-            $inscricaoModel->reject($id, $adminId);
+            if (!$inscricaoModel->reject($id, $adminId)) {
+                setFlashMessage('Apenas inscrições pendentes podem ser recusadas.', MSG_ERROR);
+                redirect('/admin/parceiros?tab=inscricoes');
+            }
 
             $email = (string)($inscricao['email'] ?? '');
             if ($email !== '') {
@@ -133,7 +150,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setFlashMessage('Inscrição não encontrada.', MSG_ERROR);
                 redirect('/admin/parceiros?tab=inscricoes');
             }
-            $inscricaoModel->reopen($id, $adminId);
+            if (!$inscricaoModel->reopen($id, $adminId)) {
+                setFlashMessage('Apenas inscrições recusadas podem ser reabertas.', MSG_ERROR);
+                redirect('/admin/parceiros?tab=inscricoes');
+            }
             setFlashMessage('Inscrição reaberta e voltou para pendentes.', MSG_SUCCESS);
             redirect('/admin/parceiros?tab=inscricoes');
         } catch (Throwable $e) {
@@ -151,12 +171,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setFlashMessage('Inscrição não encontrada.', MSG_ERROR);
                 redirect('/admin/parceiros?tab=inscricoes');
             }
-            $inscricaoModel->delete($id);
-            // Reverte tipo_usuario para 'usuario' caso não tenha perfil publicado
+            if (!$inscricaoModel->delete($id)) {
+                setFlashMessage('Apenas inscrições recusadas podem ser excluídas.', MSG_ERROR);
+                redirect('/admin/parceiros?tab=inscricoes');
+            }
+            // Reverte tipo_usuario para 'comum' caso não tenha perfil publicado
             $usuarioId  = (int)$inscricao['usuario_id'];
             $perfil     = $perfilModel->findByUserId($usuarioId);
             if (!$perfil || !(int)($perfil['publicado'] ?? 0)) {
-                $usuarioModel->update($usuarioId, ['tipo_usuario' => 'usuario']);
+                $usuarioModel->update($usuarioId, ['tipo_usuario' => 'comum']);
             }
             setFlashMessage('Inscrição excluída. O solicitante poderá fazer uma nova inscrição.', MSG_SUCCESS);
             redirect('/admin/parceiros?tab=inscricoes');
@@ -170,15 +193,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($acao === 'aprovar_pagamento') {
         $id = (int)($_POST['id'] ?? 0);
         try {
+            $db->beginTransaction();
+            $registro = $db->fetchOne('SELECT status FROM parceiro_pagamentos WHERE id = ? FOR UPDATE', [$id]);
+            if (!$registro || $registro['status'] !== 'pendente') {
+                throw new DomainException('Apenas pagamentos pendentes podem ser aprovados.');
+            }
             $pagamento = $pagamentoModel->findById($id);
-            if (!$pagamento) {
-                setFlashMessage('Pagamento não encontrado.', MSG_ERROR);
-                redirect('/admin/parceiros?tab=pagamentos');
+
+            $usuarioId = (int)$pagamento['usuario_id'];
+            $inscricao = $inscricaoModel->findByUserId($usuarioId);
+            $assinatura = $assinaturaModel->findByUserId($usuarioId);
+            $perfil = $perfilModel->findByUserId($usuarioId);
+            if (!$inscricao || $inscricao['status'] !== 'aprovada' || !$assinatura || !$perfil) {
+                throw new DomainException('O parceiro precisa de inscrição aprovada, perfil e assinatura antes da aprovação do pagamento.');
             }
 
             $pagamentoModel->approve($id, $adminId);
-
-            $usuarioId = (int)$pagamento['usuario_id'];
 
             $periodicidade = (string)($pagamento['periodicidade'] ?? 'mensal');
             $pagoAte = $periodicidade === 'anual'
@@ -186,6 +216,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : date('Y-m-d', strtotime('+30 days'));
             $assinaturaModel->updateForUser($usuarioId, [
                 'status' => 'ativa',
+                'plano' => $pagamento['plano'],
+                'periodicidade' => $periodicidade,
                 'ultimo_pagamento_em' => date('Y-m-d H:i:s'),
                 'pago_ate' => $pagoAte,
                 'proxima_cobranca' => $pagoAte,
@@ -193,8 +225,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $perfilModel->publishForUser($usuarioId, true);
             $perfilModel->setHighlightForUser($usuarioId, ($pagamento['plano'] ?? '') === 'destaque');
+            $db->commit();
 
-            $perfil = $perfilModel->findByUserId($usuarioId);
             $usuario = $usuarioModel->findById($usuarioId);
             $email = (string)($usuario['email'] ?? '');
 
@@ -219,6 +251,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             setFlashMessage('Pagamento aprovado e perfil publicado.', MSG_SUCCESS);
             redirect('/admin/parceiros?tab=pagamentos');
         } catch (Throwable $e) {
+            if ($db->getConnection()->inTransaction()) {
+                $db->rollback();
+            }
+            if ($e instanceof DomainException) {
+                setFlashMessage($e->getMessage(), MSG_ERROR);
+                redirect('/admin/parceiros?tab=pagamentos');
+            }
             error_log('[Admin Parceiros] aprovar_pagamento: ' . $e->getMessage());
             setFlashMessage('Erro ao aprovar pagamento.', MSG_ERROR);
             redirect('/admin/parceiros?tab=pagamentos');
@@ -234,7 +273,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('/admin/parceiros?tab=pagamentos');
             }
 
-            $pagamentoModel->reject($id, $adminId);
+            if (!$pagamentoModel->reject($id, $adminId)) {
+                setFlashMessage('Apenas pagamentos pendentes podem ser recusados.', MSG_ERROR);
+                redirect('/admin/parceiros?tab=pagamentos');
+            }
 
             setFlashMessage('Pagamento recusado.', MSG_SUCCESS);
             redirect('/admin/parceiros?tab=pagamentos');

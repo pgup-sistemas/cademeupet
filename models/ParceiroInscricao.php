@@ -61,9 +61,9 @@ class ParceiroInscricao
         );
     }
 
-    public function reject(int $inscricaoId, int $adminId): void
+    public function reject(int $inscricaoId, int $adminId): bool
     {
-        $this->db->update(
+        return $this->db->update(
             'parceiro_inscricoes',
             [
                 'status' => 'recusada',
@@ -71,9 +71,9 @@ class ParceiroInscricao
                 'aprovada_em' => null,
                 'analisada_por' => $adminId,
             ],
-            'id = ?',
-            [$inscricaoId]
-        );
+            'id = ? AND status = ?',
+            [$inscricaoId, 'pendente']
+        )->rowCount() === 1;
     }
 
     public function findById(int $id)
@@ -87,9 +87,9 @@ class ParceiroInscricao
         );
     }
 
-    public function reopen(int $inscricaoId, int $adminId): void
+    public function reopen(int $inscricaoId, int $adminId): bool
     {
-        $this->db->update(
+        return $this->db->update(
             'parceiro_inscricoes',
             [
                 'status'       => 'pendente',
@@ -97,13 +97,13 @@ class ParceiroInscricao
                 'aprovada_em'  => null,
                 'analisada_por' => $adminId,
             ],
-            'id = ?',
-            [$inscricaoId]
-        );
+            'id = ? AND status = ?',
+            [$inscricaoId, 'recusada']
+        )->rowCount() === 1;
     }
 
-    public function delete(int $inscricaoId): void
+    public function delete(int $inscricaoId): bool
     {
-        $this->db->fetchAll('DELETE FROM parceiro_inscricoes WHERE id = ?', [$inscricaoId]);
+        return $this->db->delete('parceiro_inscricoes', 'id = ? AND status = ?', [$inscricaoId, 'recusada'])->rowCount() === 1;
     }
 }

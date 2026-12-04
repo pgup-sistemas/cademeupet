@@ -251,18 +251,18 @@ class ParceiroPagamento
         );
     }
 
-    public function reject(int $pagamentoId, int $adminId): void
+    public function reject(int $pagamentoId, int $adminId): bool
     {
-        $this->db->update(
+        return $this->db->update(
             'parceiro_pagamentos',
             [
                 'status' => 'recusado',
                 'recusado_em' => date('Y-m-d H:i:s'),
                 'aprovado_por' => $adminId,
             ],
-            'id = ?',
-            [$pagamentoId]
-        );
+            'id = ? AND status = ?',
+            [$pagamentoId, 'pendente']
+        )->rowCount() === 1;
     }
 
     public function findById(int $id)

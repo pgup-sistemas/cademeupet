@@ -105,10 +105,14 @@ class ParceiroAssinatura
                     pp.id AS pagamento_id
              FROM parceiro_assinaturas a
              JOIN usuarios u ON u.id = a.usuario_id
-             LEFT JOIN parceiro_pagamentos pp ON pp.usuario_id = a.usuario_id
-                 AND pp.status = "aprovado"
-                 AND pp.efi_subscription_id IS NOT NULL
-             ORDER BY FIELD(a.status,"ativa","pendente_pagamento","suspensa","cancelada"), u.nome ASC
+             LEFT JOIN parceiro_pagamentos pp ON pp.id = (
+                 SELECT p.id
+                 FROM parceiro_pagamentos p
+                 WHERE p.usuario_id = a.usuario_id AND p.status = "aprovado" AND p.efi_subscription_id IS NOT NULL
+                 ORDER BY p.data_criacao DESC, p.id DESC
+                 LIMIT 1
+             )
+             ORDER BY FIELD(a.status,"ativa","pendente_pagamento","suspensa","cancelada"), u.nome ASC, a.id ASC
              LIMIT ' . $limit . ' OFFSET ' . $offset
         );
     }

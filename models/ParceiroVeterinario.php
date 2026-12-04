@@ -156,7 +156,7 @@ class ParceiroVeterinario
             'validado_por' => $adminUsuarioId,
             'validado_em'  => date('Y-m-d H:i:s'),
             'motivo_rejeicao' => null,
-        ], "id = ? AND status = 'pendente_validacao'", [$id]) !== false;
+        ], "id = ? AND status = 'pendente_validacao'", [$id])->rowCount() === 1;
     }
 
     public function rejeitar(int $id, int $adminUsuarioId, string $motivo): bool
@@ -166,7 +166,7 @@ class ParceiroVeterinario
             'validado_por'    => $adminUsuarioId,
             'validado_em'     => date('Y-m-d H:i:s'),
             'motivo_rejeicao' => $motivo,
-        ], "id = ? AND status = 'pendente_validacao'", [$id]) !== false;
+        ], "id = ? AND status = 'pendente_validacao'", [$id])->rowCount() === 1;
     }
 
     public function suspender(int $id, int $adminUsuarioId, string $motivo): bool
