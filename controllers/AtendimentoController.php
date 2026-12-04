@@ -3,30 +3,35 @@
  * Cadê Meu Pet? - Controller de atendimento veterinário presencial.
  * Ver docs/modulo-atendimento-veterinario-laudo.md (Fase 2)
  *
- * MVP: o pet buscado/criado durante o atendimento precisa estar vinculado
- * a um tutor com conta já existente (busca por telefone/nome). Criar uma
- * conta "mínima" para tutor sem cadastro fica para uma fase futura.
+ * O pet do atendimento fica vinculado à conta do tutor, que pode ser
+ * criada pela clínica durante o cadastro do pet.
  */
 class AtendimentoController
 {
+    private $db;
     private $atendimentoModel;
     private $petModel;
     private $veterinarioModel;
     private $parceiroPerfilModel;
     private $usuarioModel;
+    private $triagemModel;
 
     public function __construct(
         $atendimentoModel = null,
         $petModel = null,
         $veterinarioModel = null,
         $parceiroPerfilModel = null,
-        $usuarioModel = null
+        $usuarioModel = null,
+        $db = null,
+        $triagemModel = null
     ) {
-        $this->atendimentoModel   = $atendimentoModel ?: new Atendimento();
-        $this->petModel           = $petModel ?: new Pet();
-        $this->veterinarioModel   = $veterinarioModel ?: new ParceiroVeterinario();
-        $this->parceiroPerfilModel = $parceiroPerfilModel ?: new ParceiroPerfil();
-        $this->usuarioModel       = $usuarioModel ?: new Usuario();
+        $this->db                 = $db ?: getDB();
+        $this->atendimentoModel   = $atendimentoModel ?: new Atendimento($this->db);
+        $this->petModel           = $petModel ?: new Pet($this->db);
+        $this->veterinarioModel   = $veterinarioModel ?: new ParceiroVeterinario($this->db);
+        $this->parceiroPerfilModel = $parceiroPerfilModel ?: new ParceiroPerfil($this->db);
+        $this->usuarioModel       = $usuarioModel ?: new Usuario($this->db);
+        $this->triagemModel       = $triagemModel ?: new TriagemSolicitacao($this->db);
     }
 
     /** Confere se o usuário logado é um veterinário aprovado e retorna seu registro. */
@@ -95,22 +100,34 @@ class AtendimentoController
             $emailTutor = 'tutor.' . $telefoneTutor . '@sememail.cademeupet.local';
         }
 
-        $tutorId = $this->usuarioModel->create([
-            'nome'               => $nomeTutor,
-            'email'              => $emailTutor,
-            'telefone'           => $telefoneTutor,
-            'senha'              => hashPassword(bin2hex(random_bytes(16))),
-            'tipo_usuario'       => 'comum',
-            'email_confirmado'   => 0,
-            'ativo'              => 1,
-            'notificacoes_email' => 0,
-        ]);
-        auditLog('criar_tutor_pelo_veterinario', 'usuarios', (int)$tutorId);
+        try {
+            $this->db->beginTransaction();
+            $tutorId = $this->usuarioModel->create([
+                'nome'               => $nomeTutor,
+                'email'              => $emailTutor,
+                'telefone'           => $telefoneTutor,
+                'senha'              => hashPassword(bin2hex(random_bytes(16))),
+                'tipo_usuario'       => 'comum',
+                'email_confirmado'   => 0,
+                'ativo'              => 1,
+                'notificacoes_email' => 0,
+            ]);
 
-        $resultadoPet = $this->criarPetDuranteAtendimento($veterinarioUsuarioId, (int)$tutorId, $dadosPet);
-        if (empty($resultadoPet['success'])) {
-            return $resultadoPet;
+            $resultadoPet = $this->criarPetDuranteAtendimento($veterinarioUsuarioId, $tutorId, $dadosPet);
+            if (empty($resultadoPet['success'])) {
+                return $resultadoPet;
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            error_log('[AtendimentoController] Falha ao cadastrar tutor e pet: ' . $e->getMessage());
+            return ['success' => false, 'errors' => ['Não foi possível cadastrar o tutor e o pet. Tente novamente.']];
+        } finally {
+            if ($this->db->getConnection()->inTransaction()) {
+                $this->db->rollback();
+            }
         }
+
+        auditLog('criar_tutor_pelo_veterinario', 'usuarios', $tutorId);
 
         return ['success' => true, 'tutor_id' => (int)$tutorId, 'pet_id' => $resultadoPet['pet_id']];
     }
@@ -135,7 +152,7 @@ class AtendimentoController
             'nome'             => $dados['nome'],
             'especie'          => $dados['especie'],
             'raca'             => $dados['raca'] ?? null,
-            'sexo'             => $dados['sexo'] ?? null,
+            'sexo'             => ($dados['sexo'] ?? '') ?: null,
             'cor'              => $dados['cor'] ?? null,
         ]);
 
@@ -166,6 +183,15 @@ class AtendimentoController
         $motivoConsulta = trim(sanitize($motivoConsulta));
         if ($motivoConsulta === '') {
             return ['success' => false, 'errors' => ['Informe o motivo da consulta.']];
+        }
+
+        if ($triagemSolicitacaoId !== null) {
+            $triagem = $this->triagemModel->buscarPorId($triagemSolicitacaoId);
+            if (!$triagem ||
+                (int)$triagem['usuario_id'] !== (int)$pet['tutor_usuario_id'] ||
+                (int)$triagem['parceiro_perfil_id'] !== (int)$veterinario['parceiro_perfil_id']) {
+                return ['success' => false, 'errors' => ['A triagem deve estar vinculada ao tutor do pet e à clínica do atendimento.']];
+            }
         }
 
         $atendimentoId = $this->atendimentoModel->abrir([
