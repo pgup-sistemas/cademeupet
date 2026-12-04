@@ -8,11 +8,10 @@
 // DETECÇÃO DE AMBIENTE (deve vir primeiro)
 // ═══════════════════════════════════════════════
 $_httpHost = $_SERVER['HTTP_HOST'] ?? '';
-$_isLocal  = (php_sapi_name() === 'cli')
-    || in_array($_httpHost, ['localhost', '127.0.0.1', '::1',
-                              'localhost:8080', 'localhost:8083', 'localhost:8090',
-                              '127.0.0.1:8083', '127.0.0.1:8090', 'cademeupet.local'])
-    || (isset($_SERVER['SERVER_ADDR']) && in_array($_SERVER['SERVER_ADDR'], ['127.0.0.1', '::1']));
+$_hostLocal = preg_match('/^(localhost|127\.0\.0\.1|\[::1\]|cademeupet\.local)(?::[0-9]{1,5})?$/iD', $_httpHost) === 1;
+$_isLocal = php_sapi_name() === 'cli'
+    || $_hostLocal
+    || in_array($_SERVER['SERVER_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 define('IS_LOCAL', $_isLocal);
 
 // Encoding UTF-8 em toda a aplicação
@@ -87,7 +86,6 @@ define('DB_NAME',    IS_LOCAL ? 'cademeupet'   : envValue('DB_NAME',    'cademeu
 define('DB_USER',    IS_LOCAL ? 'root'         : envValue('DB_USER',    ''));
 define('DB_PASS',    IS_LOCAL ? ''             : envValue('DB_PASS',    ''));
 define('DB_CHARSET', 'utf8mb4');
-unset($_isLocal, $_httpHost);
 
 // ═══════════════════════════════════════════════
 // MODO SANDBOX vs PRODUÇÃO
@@ -98,7 +96,10 @@ define('EFI_SANDBOX', false); // true = Testes (Homologação), false = Produç�
 // CAMINHOS DO SISTEMA
 // ═══════════════════════════════════════════════
 define('BASE_PATH', __DIR__);
-define('BASE_URL', IS_LOCAL ? 'http://localhost/cademeupet' : 'https://cademeupet.pageup.net.br');
+$_esquemaLocal = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+$_origemLocal = $_esquemaLocal . '://' . ($_hostLocal ? $_httpHost : 'localhost');
+define('BASE_URL', IS_LOCAL ? $_origemLocal . '/cademeupet' : 'https://cademeupet.pageup.net.br');
+unset($_isLocal, $_httpHost, $_hostLocal, $_esquemaLocal, $_origemLocal);
 
 // Informações de SEO do site
 define('SITE_NAME', 'Cadê Meu Pet?');
