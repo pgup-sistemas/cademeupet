@@ -1368,3 +1368,111 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
 
   .partner-admin-table td[data-campo="acoes"] .btn { min-height: 40px; }
 }
+
+/* Rodapé com espaço reservado para contatos longos */
+.site-footer {
+  color: #c5d0e0;
+  font-size: .875rem;
+}
+
+.site-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+.site-footer-grid > * { min-width: 0; }
+
+.site-footer-brand,
+.site-footer-contact { grid-column: 1 / -1; }
+
+.site-footer-title {
+  margin: 0 0 .625rem;
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.site-footer a { color: #c5d0e0; }
+
+.site-footer a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid #ffba96;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.site-footer .site-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: #fff;
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.site-footer-brand p {
+  max-width: 28ch;
+  margin: .65rem 0 0;
+}
+
+.site-footer-links {
+  display: grid;
+  gap: .25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer-links a {
+  display: inline-block;
+  padding-block: .23rem;
+}
+
+.site-footer-contact li {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: .5rem;
+}
+
+.site-footer-contact a { overflow-wrap: anywhere; }
+
+.site-footer-bottom {
+  border-top: 1px solid #334155;
+}
+
+.site-footer-bottom .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem 1.25rem;
+  padding-block: .95rem;
+}
+
+@media (max-width: 767.98px) {
+  .site-footer-legal { grid-column: 1 / -1; }
+  .site-footer-legal .site-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .site-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 992px) {
+  .site-footer-grid {
+    grid-template-columns: minmax(10rem, 1.2fr) minmax(7rem, 1fr) minmax(8rem, 1fr) minmax(7rem, .85fr) minmax(15rem, 1.45fr);
+    column-gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .site-footer-brand,
+  .site-footer-contact { grid-column: auto; }
+}

@@ -1,136 +1,75 @@
 </main> <!-- Fecha main-content do header -->
     
-    <!-- Footer -->
-    <footer class="footer bg-dark text-white mt-5">
-        <div class="container py-5">
-            <div class="row g-4">
-
-                <!-- Sobre -->
-                <div class="col-lg-3 col-md-6">
-                    <h5 class="mb-3">
-                        <i class="fa-solid fa-paw logo-icon"></i> Cadê Meu Pet?
-                    </h5>
-                    <p class="text-light-gray small">
-                        Ajudamos a reunir pets perdidos com suas famílias desde 2025.
-                        Cada contribuição mantém a plataforma gratuita e disponível para todos.
-                    </p>
-                    <div class="social-links mt-3 d-flex gap-3">
-                        <a href="#" class="text-white fs-5" title="Facebook"><i class="bi bi-facebook"></i></a>
-                        <a href="#" class="text-white fs-5" title="Instagram"><i class="bi bi-instagram"></i></a>
-                        <a href="#" class="text-white fs-5" title="Twitter/X"><i class="bi bi-twitter-x"></i></a>
-                        <a href="https://wa.me/5569993882222" target="_blank" rel="noopener noreferrer" class="text-white fs-5" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
-                    </div>
-                </div>
-
-                <!-- Links Rápidos -->
-                <div class="col-lg-2 col-md-6 col-6">
-                    <h6 class="mb-3 text-white-50 text-uppercase" style="font-size:.7rem;letter-spacing:.08em;">Plataforma</h6>
-                    <ul class="list-unstyled mb-0">
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/" class="text-light-gray text-decoration-none small">Início</a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/busca" class="text-light-gray text-decoration-none small">Buscar Pets</a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/busca?tipo=perdido" class="text-light-gray text-decoration-none small">Pets Perdidos</a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/busca?tipo=encontrado" class="text-light-gray text-decoration-none small">Pets Encontrados</a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/petlove" class="text-light-gray text-decoration-none small">Pet Love</a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/novo-anuncio" class="text-light-gray text-decoration-none small">Publicar Anúncio</a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/transparencia" class="text-light-gray text-decoration-none small">Transparência</a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/verificar" class="text-light-gray text-decoration-none small">Verificar Documento</a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/doar" class="text-light-gray text-decoration-none small">Fazer Doação</a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Para Empresas (Parceiros) -->
-                <div class="col-lg-3 col-md-6 col-6">
-                    <h6 class="mb-3 text-white-50 text-uppercase" style="font-size:.7rem;letter-spacing:.08em;">Para Empresas</h6>
-                    <ul class="list-unstyled mb-3">
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/parceiros" class="text-light-gray text-decoration-none small">
-                                <i class="bi bi-grid me-1 opacity-75"></i>Diretório de Parceiros
-                            </a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/parceiros/inscricao" class="text-light-gray text-decoration-none small">
-                                <i class="bi bi-briefcase me-1 opacity-75"></i>Quero ser Parceiro
-                            </a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/parceiros#quero-ser-parceiro" class="text-light-gray text-decoration-none small">
-                                <i class="bi bi-rocket-takeoff me-1 opacity-75"></i>Planos e Benefícios
-                            </a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="<?php echo BASE_URL; ?>/parceiros#categorias" class="text-light-gray text-decoration-none small">
-                                <i class="bi bi-tags me-1 opacity-75"></i>Categorias de Serviço
-                            </a>
-                        </li>
-                    </ul>
-                    <!-- CTA destaque -->
-                    <a href="<?php echo BASE_URL; ?>/parceiros/inscricao" class="btn btn-sm btn-outline-warning fw-semibold">
-                        <i class="bi bi-star me-1"></i>Anuncie seu pet shop
-                    </a>
-                </div>
-
-                <!-- Legal + Contato -->
-                <div class="col-lg-4 col-md-6">
-                    <h6 class="mb-3 text-white-50 text-uppercase" style="font-size:.7rem;letter-spacing:.08em;">Legal &amp; Contato</h6>
-                    <div class="row g-0">
-                        <div class="col-12 col-sm-6">
-                            <ul class="list-unstyled mb-0">
-                                <li class="mb-2">
-                                    <a href="<?php echo BASE_URL; ?>/politica-privacidade" class="text-light-gray text-decoration-none small">Privacidade</a>
-                                </li>
-                                <li class="mb-2">
-                                    <a href="<?php echo BASE_URL; ?>/termos-uso" class="text-light-gray text-decoration-none small">Termos de Uso</a>
-                                </li>
-                                <li class="mb-2">
-                                    <a href="<?php echo BASE_URL; ?>/politica-cookies" class="text-light-gray text-decoration-none small">Cookies</a>
-                                </li>
-                                <li class="mb-2">
-                                    <a href="<?php echo BASE_URL; ?>/lgpd" class="text-light-gray text-decoration-none small">LGPD</a>
-                                </li>
-                                <li class="mb-2">
-                                    <a href="<?php echo BASE_URL; ?>/contato-dpo" class="text-light-gray text-decoration-none small">Contato DPO</a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="col-12 col-sm-6">
-                            <ul class="list-unstyled mb-0 text-light-gray small">
-                                <li class="mb-2"><i class="bi bi-envelope me-1 opacity-75" aria-hidden="true"></i> <a class="text-break" href="mailto:suporte@cademeupet.com.br">suporte@cademeupet.com.br</a></li>
-                                <li class="mb-2"><i class="bi bi-whatsapp me-1 opacity-75"></i> (69) 99388-2222</li>
-                                <li class="mb-2"><i class="bi bi-clock me-1 opacity-75"></i> Seg–Sex, 9h–18h</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
+    <footer class="footer site-footer mt-5">
+        <div class="container site-footer-grid">
+            <div class="site-footer-brand">
+                <a class="site-footer-logo" href="<?php echo BASE_URL; ?>/">
+                    <i class="fa-solid fa-paw logo-icon" aria-hidden="true"></i> Cadê Meu Pet?
+                </a>
+                <p>Ajudamos pets perdidos a reencontrar suas famílias desde 2025.</p>
             </div>
+
+            <nav aria-labelledby="footer-platform-title">
+                <h2 class="site-footer-title" id="footer-platform-title">Plataforma</h2>
+                <ul class="site-footer-links">
+                    <li><a href="<?php echo BASE_URL; ?>/busca">Buscar pets</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/busca?tipo=perdido">Pets perdidos</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/busca?tipo=encontrado">Pets encontrados</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/petlove">Pet Love</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/novo-anuncio">Publicar anúncio</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/transparencia">Transparência</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/verificar">Verificar documento</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/doar">Fazer doação</a></li>
+                </ul>
+            </nav>
+
+            <nav aria-labelledby="footer-business-title">
+                <h2 class="site-footer-title" id="footer-business-title">Para empresas</h2>
+                <ul class="site-footer-links">
+                    <li><a href="<?php echo BASE_URL; ?>/parceiros">Diretório de parceiros</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/parceiros/inscricao">Quero ser parceiro</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/parceiros#quero-ser-parceiro">Planos e benefícios</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/parceiros#categorias">Categorias de serviço</a></li>
+                </ul>
+            </nav>
+
+            <nav class="site-footer-legal" aria-labelledby="footer-legal-title">
+                <h2 class="site-footer-title" id="footer-legal-title">Informações legais</h2>
+                <ul class="site-footer-links">
+                    <li><a href="<?php echo BASE_URL; ?>/politica-privacidade">Privacidade</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/termos-uso">Termos de uso</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/politica-cookies">Cookies</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/lgpd">LGPD</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>/contato-dpo">Contato DPO</a></li>
+                </ul>
+            </nav>
+
+            <section class="site-footer-contact" aria-labelledby="footer-contact-title">
+                <h2 class="site-footer-title" id="footer-contact-title">Contato</h2>
+                <address class="mb-0">
+                    <ul class="site-footer-links">
+                        <li>
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <a href="mailto:suporte@cademeupet.com.br">suporte@cademeupet.com.br</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                            <a href="https://wa.me/5569993882222" target="_blank" rel="noopener noreferrer"
+                               aria-label="WhatsApp do suporte, (69) 99388-2222">(69) 99388-2222</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            <span>Seg a sex, das 9h às 18h</span>
+                        </li>
+                    </ul>
+                </address>
+            </section>
         </div>
-        <div class="bg-black text-center py-3">
-            <small class="text-light">&copy; <?php echo date('Y'); ?> Cadê Meu Pet?. Todos os direitos reservados.</small>
-            <div class="mt-2">
-                <small class="text-light-gray">
-                    Feito com <i class="bi bi-heart-fill text-danger"></i> por PageUp Sistemas
-                    <a href="https://wa.me/5569993882222" target="_blank" class="text-light ms-2" title="Fale conosco no WhatsApp">
-                        <i class="bi bi-whatsapp"></i>
-                    </a>
-                </small>
+
+        <div class="site-footer-bottom">
+            <div class="container">
+                <small>&copy; <?php echo date('Y'); ?> Cadê Meu Pet? · Todos os direitos reservados.</small>
+                <small>Desenvolvido por PageUp Sistemas</small>
             </div>
         </div>
     </footer>
