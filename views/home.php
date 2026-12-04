@@ -7,84 +7,60 @@ $includeMapCluster = true;
 $homeCtrl = new HomeController();
 ['anunciosRecentes' => $anunciosRecentes, 'stats' => $stats, 'depoimentos' => $depoimentos] = $homeCtrl->getHomeData();
 
-// Impacto combinado: reencontros + adoções concluídas (anúncios resolvidos)
-// + matches confirmados no Pet Love.
-$totalConexoes = (int)($stats['casos_resolvidos'] ?? 0) + (int)($stats['petlove_matches'] ?? 0);
-
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="hero-section">
+<section class="hero-section home-hero" aria-labelledby="home-title">
     <div class="container">
-        <div class="row align-items-center">
+        <div class="row align-items-center gy-4 gy-lg-0">
             <div class="col-lg-7">
-                <h1 class="display-4 fw-bold mb-4 hero-title">
-                    <i class="fa-solid fa-paw"></i> Encontre, Adote ou Conecte um Pet
-                </h1>
-                <p class="lead mb-4">
-                    Do reencontro de pets perdidos à adoção responsável e ao Pet Love para cruzamento,
-                    além de parceiros de confiança para cuidar do seu animal — o Cadê Meu Pet? conecta
-                    tutores em todo o Brasil.
-                    <?php if ($totalConexoes > 0): ?>
-                        Juntos, já promovemos <?php echo number_format($totalConexoes, 0, ',', '.'); ?>
-                        <?php echo $totalConexoes === 1 ? 'conexão' : 'conexões'; ?> entre pets e famílias.
-                    <?php endif; ?>
-                </p>
-                
-                <!-- Busca Rápida -->
-                <div class="search-box mb-4">
-                    <form action="<?php echo BASE_URL; ?>/busca" method="GET">
+                <h1 id="home-title" class="home-title mb-3">Encontre um pet.<br>Ajude-o a voltar para casa.</h1>
+                <p class="home-intro mb-4">Busque pets perdidos, encontrados ou disponíveis para adoção.</p>
+
+                <div class="search-box mb-3">
+                    <form action="<?php echo BASE_URL; ?>/busca" method="GET" role="search" aria-label="Buscar anúncios de pets">
                         <div class="input-group input-group-lg">
                             <span class="input-group-text" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
-                            <input type="text" 
-                                   name="q" 
-                                   class="form-control" 
-                                   placeholder="Raça, cor ou bairro"
-                                   id="quick-search"
-                                   aria-label="Buscar por raça, cor ou bairro">
-                            <button type="submit" class="btn btn-primary btn-search-hero">
-                                Buscar
-                            </button>
+                            <input type="search" name="q" class="form-control" placeholder="Raça, cor ou bairro"
+                                   id="quick-search" aria-label="Buscar por raça, cor ou bairro">
+                            <button type="submit" class="btn btn-primary btn-search-hero">Buscar</button>
                         </div>
                     </form>
                 </div>
-                
-                <!-- Filtros Rápidos -->
-                <div class="quick-filters d-flex flex-wrap gap-2">
-                    <a href="<?php echo BASE_URL; ?>/busca?tipo=perdido" class="btn btn-outline-danger">
-                        <i class="fa-solid fa-circle text-danger"></i> Perdidos
+
+                <div class="quick-filters d-flex flex-wrap gap-2" aria-label="Filtros rápidos" role="group">
+                    <a href="<?php echo BASE_URL; ?>/busca?tipo=perdido" class="btn">
+                        <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Perdidos
                     </a>
-                    <a href="<?php echo BASE_URL; ?>/busca?tipo=encontrado" class="btn btn-outline-success">
-                        <i class="fa-solid fa-circle text-success"></i> Encontrados
+                    <a href="<?php echo BASE_URL; ?>/busca?tipo=encontrado" class="btn">
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Encontrados
                     </a>
-                    <a href="<?php echo BASE_URL; ?>/busca?tipo=doacao" class="btn btn-outline-primary">
-                        <i class="fa-solid fa-circle text-primary"></i> Adoção
+                    <a href="<?php echo BASE_URL; ?>/busca?tipo=doacao" class="btn">
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i> Adoção
                     </a>
-                    <a href="<?php echo BASE_URL; ?>/busca?especie=cachorro" class="btn btn-outline-secondary">
-                        Cachorros
-                    </a>
-                    <a href="<?php echo BASE_URL; ?>/busca?especie=gato" class="btn btn-outline-secondary">
-                        Gatos
-                    </a>
-                    <button onclick="buscarProximos()" class="btn btn-outline-primary">
-                        <i class="fa-solid fa-location-dot"></i> Perto de Mim
+                    <a href="<?php echo BASE_URL; ?>/busca?especie=cachorro" class="btn">Cachorros</a>
+                    <a href="<?php echo BASE_URL; ?>/busca?especie=gato" class="btn">Gatos</a>
+                    <button type="button" onclick="buscarProximos()" class="btn">
+                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Perto de mim
                     </button>
                 </div>
             </div>
-            
-            <div class="col-lg-5 text-center">
-                <div class="cta-buttons mt-4 mt-lg-0">
-                    <a href="<?php echo BASE_URL; ?>/novo-anuncio" class="btn btn-success btn-lg mb-3 w-100">
-                        PUBLICAR ANÚNCIO
-                    </a>
-                    <p class="text-muted small">
-                        É rápido, fácil e 100% gratuito!
-                    </p>
+
+            <div class="col-lg-5">
+                <div class="home-publish">
+                    <span class="home-publish-icon" aria-hidden="true"><i class="fa-solid fa-paw"></i></span>
+                    <div>
+                        <h2 class="h5 mb-1">Perdeu ou encontrou um pet?</h2>
+                        <p class="mb-3">Compartilhe um anúncio gratuito com a comunidade.</p>
+                        <a href="<?php echo BASE_URL; ?>/novo-anuncio" class="btn home-publish-link">
+                            Publicar anúncio <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Estatísticas -->
 <div class="stats-bar">
@@ -160,16 +136,25 @@ include __DIR__ . '/../includes/header.php';
 <!-- Anúncios Recentes -->
 <div class="py-5">
     <div class="container">
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
-                <h2 class="h3 fw-bold mb-1"><i class="fa-solid fa-bolt"></i> Publicados Hoje</h2>
-                <p class="text-muted mb-0">Anúncios mais recentes na sua região</p>
+                <h2 class="h3 fw-bold mb-1">Anúncios recentes</h2>
+                <p class="text-muted mb-0">Veja o que a comunidade publicou hoje.</p>
             </div>
-            <a href="<?php echo BASE_URL; ?>/busca" class="btn btn-outline-primary d-none d-md-inline-flex">
-                Ver todos →
+            <a href="<?php echo BASE_URL; ?>/busca" class="btn home-browse-link">
+                Ver todos os anúncios
             </a>
         </div>
 
+        <?php if (empty($anunciosRecentes)): ?>
+            <div class="home-empty">
+                <i class="fa-solid fa-paw" aria-hidden="true"></i>
+                <div>
+                    <p class="fw-semibold mb-1">Nenhum anúncio novo hoje.</p>
+                    <p class="mb-0">Você ainda pode consultar os anúncios de outros dias.</p>
+                </div>
+            </div>
+        <?php else: ?>
         <div class="row g-4">
             <?php foreach ($anunciosRecentes as $anuncio): ?>
                 <div class="col-lg-3 col-md-4 col-sm-6">
@@ -229,11 +214,7 @@ include __DIR__ . '/../includes/header.php';
             <?php endforeach; ?>
         </div>
 
-        <div class="text-center mt-4 d-md-none">
-            <a href="<?php echo BASE_URL; ?>/busca" class="btn btn-primary btn-lg">
-                Ver Todos os Anúncios →
-            </a>
-        </div>
+        <?php endif; ?>
     </div>
 </div>
 

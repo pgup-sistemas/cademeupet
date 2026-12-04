@@ -123,7 +123,7 @@ $includeMapAssets = $includeMapAssets ?? false;
                 <i class="fa-solid fa-paw fa-lg text-white"></i>
                 <span class="text-white fw-bold fs-5">Cadê Meu Pet?</span>
             </a>
-            <a class="btn btn-light fw-semibold px-3 d-lg-none me-2" href="<?php echo BASE_URL; ?>/novo-anuncio" style="color:var(--cmp-primary); font-size:.85rem;">
+            <a class="btn btn-light fw-semibold px-3 d-lg-none me-2" href="<?php echo BASE_URL; ?>/novo-anuncio">
                 <i class="fa-solid fa-plus me-1"></i>Publicar
             </a>
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Menu">
@@ -252,7 +252,7 @@ $includeMapAssets = $includeMapAssets ?? false;
                         </li>
                     <?php endif; ?>
                     <li class="nav-item ms-lg-2 d-none d-lg-block">
-                        <a class="btn btn-light fw-semibold px-3" href="<?php echo BASE_URL; ?>/novo-anuncio" style="color:var(--cmp-primary);">
+                        <a class="btn btn-light fw-semibold px-3" href="<?php echo BASE_URL; ?>/novo-anuncio">
                             <i class="fa-solid fa-plus me-1"></i>Publicar Anúncio
                         </a>
                     </li>

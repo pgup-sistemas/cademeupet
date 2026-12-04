@@ -353,15 +353,15 @@ include __DIR__ . '/../includes/header.php';
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-            <h1 class="h4 fw-bold mb-1">Admin - Parceiros</h1>
-            <p class="text-muted mb-0">Aprovar inscrições, validar pagamentos e publicar perfis.</p>
+            <h1 class="h4 fw-bold mb-1">Parceiros</h1>
+            <p class="text-muted mb-0">Acompanhe inscrições, pagamentos e assinaturas.</p>
         </div>
     </div>
 
-    <ul class="nav nav-tabs mb-3">
+    <ul class="nav partner-admin-tabs mb-4" aria-label="Seções de parceiros">
         <li class="nav-item">
             <a class="nav-link <?php echo $tab === 'inscricoes' ? 'active' : ''; ?>"
-               href="<?php echo BASE_URL; ?>/admin/parceiros?tab=inscricoes">
+               href="<?php echo BASE_URL; ?>/admin/parceiros?tab=inscricoes"<?php if ($tab === 'inscricoes'): ?> aria-current="page"<?php endif; ?>>
                 Inscrições
                 <?php if ($countInscricoesPendentes > 0): ?>
                     <span class="badge bg-warning text-dark ms-1"><?php echo $countInscricoesPendentes; ?></span>
@@ -370,7 +370,7 @@ include __DIR__ . '/../includes/header.php';
         </li>
         <li class="nav-item">
             <a class="nav-link <?php echo $tab === 'pagamentos' ? 'active' : ''; ?>"
-               href="<?php echo BASE_URL; ?>/admin/parceiros?tab=pagamentos">
+               href="<?php echo BASE_URL; ?>/admin/parceiros?tab=pagamentos"<?php if ($tab === 'pagamentos'): ?> aria-current="page"<?php endif; ?>>
                 Pagamentos
                 <?php if ($countPagamentosPendentes > 0): ?>
                     <span class="badge bg-warning text-dark ms-1"><?php echo $countPagamentosPendentes; ?></span>
@@ -379,7 +379,7 @@ include __DIR__ . '/../includes/header.php';
         </li>
         <li class="nav-item">
             <a class="nav-link <?php echo $tab === 'assinaturas' ? 'active' : ''; ?>"
-               href="<?php echo BASE_URL; ?>/admin/parceiros?tab=assinaturas">
+               href="<?php echo BASE_URL; ?>/admin/parceiros?tab=assinaturas"<?php if ($tab === 'assinaturas'): ?> aria-current="page"<?php endif; ?>>
                 Assinaturas
             </a>
         </li>
@@ -393,27 +393,27 @@ include __DIR__ . '/../includes/header.php';
                     <div class="text-muted">Nenhuma inscrição pendente.</div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Empresa</th>
-                                    <th>Categoria</th>
-                                    <th>Cidade</th>
-                                    <th>Contato</th>
-                                    <th>Mensagem</th>
-                                    <th class="text-end">Ações</th>
+                        <table role="table" class="table partner-admin-table align-middle">
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">Empresa</th>
+                                    <th scope="col" role="columnheader">Categoria</th>
+                                    <th scope="col" role="columnheader">Cidade</th>
+                                    <th scope="col" role="columnheader">Contato</th>
+                                    <th scope="col" role="columnheader">Mensagem</th>
+                                    <th scope="col" role="columnheader" class="text-end">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody role="rowgroup">
                                 <?php foreach ($inscricoesPendentes as $i): ?>
-                                    <tr>
-                                        <td>
+                                    <tr role="row">
+                                        <td role="cell" data-campo="identidade"><span class="partner-admin-label" aria-hidden="true">Empresa</span><div class="partner-admin-value">
                                             <div class="fw-semibold"><?php echo sanitize($i['nome_fantasia']); ?></div>
                                             <div class="text-muted small"><?php echo sanitize($i['usuario_nome'] ?? ''); ?></div>
-                                        </td>
-                                        <td><span class="badge bg-light text-dark"><?php echo sanitize($i['categoria']); ?></span></td>
-                                        <td><?php echo sanitize($i['cidade']); ?> - <?php echo sanitize($i['estado']); ?></td>
-                                        <td>
+                                        </div></td>
+                                        <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Categoria</span><div class="partner-admin-value"><span class="badge bg-light text-dark"><?php echo sanitize($i['categoria']); ?></span></div></td>
+                                        <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Cidade</span><div class="partner-admin-value"><?php echo sanitize($i['cidade']); ?> - <?php echo sanitize($i['estado']); ?></div></td>
+                                        <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Contato</span><div class="partner-admin-value">
                                             <div class="small"><?php echo sanitize($i['email']); ?></div>
                                             <?php
                                             $tel = preg_replace('/\D/', '', (string)($i['telefone'] ?? ''));
@@ -427,11 +427,11 @@ include __DIR__ . '/../includes/header.php';
                                             <?php else: ?>
                                             <div class="small text-muted fst-italic">Sem telefone</div>
                                             <?php endif; ?>
-                                        </td>
-                                        <td class="small text-muted" style="max-width:200px;">
+                                        </div></td>
+                                        <td role="cell" data-campo="campo" class="small text-muted" style="max-width:200px;"><span class="partner-admin-label" aria-hidden="true">Mensagem</span><div class="partner-admin-value">
                                             <?php echo $i['mensagem'] ? sanitize(mb_substr((string)$i['mensagem'], 0, 100)) . (mb_strlen((string)$i['mensagem']) > 100 ? '…' : '') : '<span class="fst-italic">—</span>'; ?>
-                                        </td>
-                                        <td class="text-end" style="white-space:nowrap;">
+                                        </div></td>
+                                        <td role="cell" data-campo="acoes" class="text-end" style="white-space:nowrap;"><span class="partner-admin-label" aria-hidden="true">Ações</span><div class="partner-admin-value">
                                             <a class="btn btn-sm btn-outline-secondary"
                                                href="<?php echo BASE_URL; ?>/admin/parceiro-editar?id=<?php echo (int)$i['id']; ?>"
                                                title="Editar dados">
@@ -449,7 +449,7 @@ include __DIR__ . '/../includes/header.php';
                                                 <input type="hidden" name="id" value="<?php echo (int)$i['id']; ?>">
                                                 <button class="btn btn-sm btn-outline-danger" type="submit">Recusar</button>
                                             </form>
-                                        </td>
+                                        </div></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -480,27 +480,27 @@ include __DIR__ . '/../includes/header.php';
                     <span class="badge bg-danger ms-1"><?php echo $countInscricoesRecusadas; ?></span>
                 </h2>
                 <div class="table-responsive">
-                    <table class="table align-middle">
-                        <thead>
-                            <tr>
-                                <th>Empresa</th>
-                                <th>Categoria</th>
-                                <th>Cidade</th>
-                                <th>Contato</th>
-                                <th>Mensagem</th>
-                                <th class="text-end">Ações</th>
+                    <table role="table" class="table partner-admin-table align-middle">
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Empresa</th>
+                                <th scope="col" role="columnheader">Categoria</th>
+                                <th scope="col" role="columnheader">Cidade</th>
+                                <th scope="col" role="columnheader">Contato</th>
+                                <th scope="col" role="columnheader">Mensagem</th>
+                                <th scope="col" role="columnheader" class="text-end">Ações</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody role="rowgroup">
                             <?php foreach ($inscricoesRecusadas as $i): ?>
-                                <tr>
-                                    <td>
+                                <tr role="row">
+                                    <td role="cell" data-campo="identidade"><span class="partner-admin-label" aria-hidden="true">Empresa</span><div class="partner-admin-value">
                                         <div class="fw-semibold"><?php echo sanitize($i['nome_fantasia']); ?></div>
                                         <div class="text-muted small"><?php echo sanitize($i['usuario_nome'] ?? ''); ?></div>
-                                    </td>
-                                    <td><span class="badge bg-light text-dark"><?php echo sanitize($i['categoria']); ?></span></td>
-                                    <td><?php echo sanitize($i['cidade']); ?> - <?php echo sanitize($i['estado']); ?></td>
-                                    <td>
+                                    </div></td>
+                                    <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Categoria</span><div class="partner-admin-value"><span class="badge bg-light text-dark"><?php echo sanitize($i['categoria']); ?></span></div></td>
+                                    <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Cidade</span><div class="partner-admin-value"><?php echo sanitize($i['cidade']); ?> - <?php echo sanitize($i['estado']); ?></div></td>
+                                    <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Contato</span><div class="partner-admin-value">
                                         <div class="small"><?php echo sanitize($i['email']); ?></div>
                                         <?php
                                         $tel = preg_replace('/\D/', '', (string)($i['telefone'] ?? ''));
@@ -513,11 +513,11 @@ include __DIR__ . '/../includes/header.php';
                                         <?php else: ?>
                                         <div class="small text-muted fst-italic">Sem telefone</div>
                                         <?php endif; ?>
-                                    </td>
-                                    <td class="small text-muted" style="max-width:200px;">
+                                    </div></td>
+                                    <td role="cell" data-campo="campo" class="small text-muted" style="max-width:200px;"><span class="partner-admin-label" aria-hidden="true">Mensagem</span><div class="partner-admin-value">
                                         <?php echo $i['mensagem'] ? sanitize(mb_substr((string)$i['mensagem'], 0, 100)) . (mb_strlen((string)$i['mensagem']) > 100 ? '…' : '') : '<span class="fst-italic">—</span>'; ?>
-                                    </td>
-                                    <td class="text-end" style="white-space:nowrap;">
+                                    </div></td>
+                                    <td role="cell" data-campo="acoes" class="text-end" style="white-space:nowrap;"><span class="partner-admin-label" aria-hidden="true">Ações</span><div class="partner-admin-value">
                                         <a class="btn btn-sm btn-outline-secondary"
                                            href="<?php echo BASE_URL; ?>/admin/parceiro-editar?id=<?php echo (int)$i['id']; ?>"
                                            title="Editar dados">
@@ -541,7 +541,7 @@ include __DIR__ . '/../includes/header.php';
                                             <input type="hidden" name="id" value="<?php echo (int)$i['id']; ?>">
                                             <button class="btn btn-sm btn-outline-danger" type="submit" title="Excluir definitivamente">Excluir</button>
                                         </form>
-                                    </td>
+                                    </div></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -571,29 +571,29 @@ include __DIR__ . '/../includes/header.php';
                     <div class="text-muted">Nenhuma inscrição aprovada.</div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Empresa</th>
-                                    <th>Categoria</th>
-                                    <th>Cidade</th>
-                                    <th>Data aprovação</th>
-                                    <th class="text-end">Ações</th>
+                        <table role="table" class="table partner-admin-table align-middle">
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">Empresa</th>
+                                    <th scope="col" role="columnheader">Categoria</th>
+                                    <th scope="col" role="columnheader">Cidade</th>
+                                    <th scope="col" role="columnheader">Data aprovação</th>
+                                    <th scope="col" role="columnheader" class="text-end">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody role="rowgroup">
                                 <?php foreach ($inscricoesAprovadas as $i): ?>
-                                    <tr>
-                                        <td class="fw-semibold"><?php echo sanitize($i['nome_fantasia']); ?></td>
-                                        <td><span class="badge bg-light text-dark"><?php echo sanitize($i['categoria']); ?></span></td>
-                                        <td><?php echo sanitize($i['cidade']); ?> - <?php echo sanitize($i['estado']); ?></td>
-                                        <td class="text-muted small"><?php echo sanitize((string)($i['aprovada_em'] ?? '')); ?></td>
-                                        <td class="text-end">
+                                    <tr role="row">
+                                        <td role="cell" data-campo="identidade" class="fw-semibold"><span class="partner-admin-label" aria-hidden="true">Empresa</span><div class="partner-admin-value"><?php echo sanitize($i['nome_fantasia']); ?></div></td>
+                                        <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Categoria</span><div class="partner-admin-value"><span class="badge bg-light text-dark"><?php echo sanitize($i['categoria']); ?></span></div></td>
+                                        <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Cidade</span><div class="partner-admin-value"><?php echo sanitize($i['cidade']); ?> - <?php echo sanitize($i['estado']); ?></div></td>
+                                        <td role="cell" data-campo="campo" class="text-muted small"><span class="partner-admin-label" aria-hidden="true">Data aprovação</span><div class="partner-admin-value"><?php echo sanitize((string)($i['aprovada_em'] ?? '')); ?></div></td>
+                                        <td role="cell" data-campo="acoes" class="text-end"><span class="partner-admin-label" aria-hidden="true">Ações</span><div class="partner-admin-value">
                                             <a class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
                                                href="<?php echo BASE_URL; ?>/admin/parceiro-editar?id=<?php echo (int)$i['id']; ?>">
                                                 <i class="bi bi-pencil"></i> Editar
                                             </a>
-                                        </td>
+                                        </div></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -634,27 +634,27 @@ include __DIR__ . '/../includes/header.php';
                     <div class="text-muted">Nenhum pagamento pendente.</div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Usuário</th>
-                                    <th>Plano</th>
-                                    <th>Valor</th>
-                                    <th>Referência</th>
-                                    <th class="text-end">Ações</th>
+                        <table role="table" class="table partner-admin-table align-middle">
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">Usuário</th>
+                                    <th scope="col" role="columnheader">Plano</th>
+                                    <th scope="col" role="columnheader">Valor</th>
+                                    <th scope="col" role="columnheader">Referência</th>
+                                    <th scope="col" role="columnheader" class="text-end">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody role="rowgroup">
                                 <?php foreach ($pagamentosPendentes as $p): ?>
-                                    <tr>
-                                        <td>
+                                    <tr role="row">
+                                        <td role="cell" data-campo="identidade"><span class="partner-admin-label" aria-hidden="true">Usuário</span><div class="partner-admin-value">
                                             <div class="fw-semibold"><?php echo sanitize($p['usuario_nome']); ?></div>
                                             <div class="text-muted small"><?php echo sanitize($p['email']); ?></div>
-                                        </td>
-                                        <td><span class="badge bg-light text-dark"><?php echo sanitize($p['plano']); ?></span></td>
-                                        <td><?php echo formatMoney((float)$p['valor']); ?></td>
-                                        <td class="text-muted small"><?php echo sanitize((string)($p['referencia'] ?? '')); ?></td>
-                                        <td class="text-end">
+                                        </div></td>
+                                        <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Plano</span><div class="partner-admin-value"><span class="badge bg-light text-dark"><?php echo sanitize($p['plano']); ?></span></div></td>
+                                        <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Valor</span><div class="partner-admin-value"><?php echo formatMoney((float)$p['valor']); ?></div></td>
+                                        <td role="cell" data-campo="campo" class="text-muted small"><span class="partner-admin-label" aria-hidden="true">Referência</span><div class="partner-admin-value"><?php echo sanitize((string)($p['referencia'] ?? '')); ?></div></td>
+                                        <td role="cell" data-campo="acoes" class="text-end"><span class="partner-admin-label" aria-hidden="true">Ações</span><div class="partner-admin-value">
                                             <?php if ($p['metodo'] === 'pix_manual'): ?>
                                             <form method="POST" class="d-inline">
                                                 <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
@@ -671,7 +671,7 @@ include __DIR__ . '/../includes/header.php';
                                                 <input type="hidden" name="id" value="<?php echo (int)$p['id']; ?>">
                                                 <button class="btn btn-sm btn-outline-danger" type="submit">Recusar</button>
                                             </form>
-                                        </td>
+                                        </div></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -722,26 +722,26 @@ include __DIR__ . '/../includes/header.php';
             <div class="card-body p-4">
                 <h2 class="h6 fw-bold mb-1">Assinaturas de parceiros</h2>
                 <p class="text-muted small mb-3">
-                    Assinaturas com cartão recorrente podem ser canceladas aqui — a cobrança na EFI é interrompida imediatamente e o perfil é despublicado.
+                    Após a confirmação do cancelamento pela Efí, o perfil do parceiro sai do diretório.
                 </p>
 
                 <?php if (empty($todasAssinaturas)): ?>
                     <div class="text-muted">Nenhuma assinatura cadastrada.</div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-sm align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Parceiro</th>
-                                    <th>Plano</th>
-                                    <th>Método</th>
-                                    <th>Status</th>
-                                    <th>Pago até</th>
-                                    <th>Próx. cobrança</th>
-                                    <th class="text-end">Ações</th>
+                        <table role="table" class="table partner-admin-table table-sm align-middle">
+                            <thead role="rowgroup" class="table-light">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">Parceiro</th>
+                                    <th scope="col" role="columnheader">Plano</th>
+                                    <th scope="col" role="columnheader">Método</th>
+                                    <th scope="col" role="columnheader">Status</th>
+                                    <th scope="col" role="columnheader">Pago até</th>
+                                    <th scope="col" role="columnheader">Próx. cobrança</th>
+                                    <th scope="col" role="columnheader" class="text-end">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody role="rowgroup">
                                 <?php foreach ($todasAssinaturas as $a): ?>
                                 <?php
                                     $si = $statusAssinaturaLabel[$a['status']] ?? ['label' => $a['status'], 'badge' => 'secondary'];
@@ -752,44 +752,44 @@ include __DIR__ . '/../includes/header.php';
                                     $podecancelar = $reconciliarCancelamento || in_array($a['status'], ['ativa', 'pendente_pagamento', 'suspensa'], true);
                                     $gateway = $gatewayLabel[$a['gateway_tipo'] ?? ''] ?? ($metodoLabel[$a['metodo_pagamento']] ?? '—');
                                 ?>
-                                <tr class="<?php echo $a['status'] === 'cancelada' ? 'text-muted' : ''; ?>">
-                                    <td>
+                                <tr role="row" class="<?php echo $a['status'] === 'cancelada' ? 'text-muted' : ''; ?>">
+                                    <td role="cell" data-campo="identidade"><span class="partner-admin-label" aria-hidden="true">Parceiro</span><div class="partner-admin-value">
                                         <div class="fw-semibold"><?php echo sanitize((string)($a['usuario_nome'] ?? '')); ?></div>
                                         <div class="small text-muted"><?php echo sanitize((string)($a['email'] ?? '')); ?></div>
-                                    </td>
-                                    <td>
+                                    </div></td>
+                                    <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Plano</span><div class="partner-admin-value">
                                         <span class="badge bg-light text-dark"><?php echo ucfirst(sanitize($a['plano'])); ?></span>
                                         <div class="small text-muted"><?php echo sanitize($a['periodicidade']); ?></div>
-                                    </td>
-                                    <td class="small">
+                                    </div></td>
+                                    <td role="cell" data-campo="campo" class="small"><span class="partner-admin-label" aria-hidden="true">Método</span><div class="partner-admin-value">
                                         <?php echo sanitize($gateway); ?>
                                         <?php if ($subscriptionId !== '' && $subscriptionId !== '0'): ?>
                                             <div class="text-muted" style="font-size:.75rem;">
                                                 <i class="bi bi-link-45deg"></i> Sub #<?php echo sanitize($subscriptionId); ?>
                                             </div>
                                         <?php endif; ?>
-                                    </td>
-                                    <td>
+                                    </div></td>
+                                    <td role="cell" data-campo="campo"><span class="partner-admin-label" aria-hidden="true">Status</span><div class="partner-admin-value">
                                         <span class="badge bg-<?php echo $si['badge']; ?>"><?php echo $si['label']; ?></span>
                                         <?php if ($a['status'] === 'cancelada' && !empty($a['cancelada_em'])): ?>
                                             <div class="small text-muted"><?php echo formatDateBR($a['cancelada_em']); ?></div>
                                         <?php endif; ?>
-                                    </td>
-                                    <td class="small">
+                                    </div></td>
+                                    <td role="cell" data-campo="campo" class="small"><span class="partner-admin-label" aria-hidden="true">Pago até</span><div class="partner-admin-value">
                                         <?php echo !empty($a['pago_ate']) ? formatDateBR($a['pago_ate']) : '—'; ?>
-                                    </td>
-                                    <td class="small">
+                                    </div></td>
+                                    <td role="cell" data-campo="campo" class="small"><span class="partner-admin-label" aria-hidden="true">Próx. cobrança</span><div class="partner-admin-value">
                                         <?php if (!empty($a['proxima_cobranca']) && $a['status'] === 'ativa'): ?>
                                             <?php echo formatDateBR($a['proxima_cobranca']); ?>
                                         <?php else: ?>
                                             —
                                         <?php endif; ?>
-                                    </td>
-                                    <td class="text-end" style="white-space:nowrap;">
+                                    </div></td>
+                                    <td role="cell" data-campo="acoes" class="text-end" style="white-space:nowrap;"><span class="partner-admin-label" aria-hidden="true">Ações</span><div class="partner-admin-value">
                                         <?php if ($podecancelar): ?>
                                         <form method="POST"
                                               class="d-inline"
-                                              onsubmit="return confirm('Cancelar assinatura de <?php echo addslashes(sanitize((string)($a['usuario_nome'] ?? ''))); ?>?\n\nIsso irá:\n• Interromper cobranças futuras na EFI\n• Despublicar o perfil imediatamente\n• Notificar o parceiro por e-mail')">
+                                              onsubmit="return confirm('Cancelar assinatura de <?php echo addslashes(sanitize((string)($a['usuario_nome'] ?? ''))); ?>?\n\nApós a confirmação da Efí, o perfil sai do diretório e o parceiro recebe a notificação.')">
                                             <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                                             <input type="hidden" name="acao" value="cancelar_assinatura">
                                             <input type="hidden" name="usuario_id" value="<?php echo (int)$a['usuario_id']; ?>">
@@ -800,7 +800,7 @@ include __DIR__ . '/../includes/header.php';
                                         <?php else: ?>
                                             <span class="text-muted small fst-italic">—</span>
                                         <?php endif; ?>
-                                    </td>
+                                    </div></td>
                                 </tr>
                                 <?php endforeach; ?>
                             </tbody>

@@ -10,7 +10,9 @@
   /* Paleta principal */
   --cmp-primary:    #E85D2B;   /* laranja-queimado — marca */
   --cmp-primary-dk: #C44A1D;   /* hover/ativo */
-  --cmp-primary-lt: #FDF0EB;   /* fundo suave */
+  --cmp-primary-lt: #FDF0EB;
+  --cmp-action: #B43C15;
+  --cmp-action-hover: #8E2D0E;   /* fundo suave */
 
   /* Neutros profundos */
   --cmp-dark:       #0F172A;   /* quase-preto com tom azul */
@@ -202,16 +204,16 @@ a:hover { color: var(--cmp-primary-dk); }
 
 /* Botão "Publicar" na navbar */
 .navbar .btn-light {
-  background: var(--cmp-primary);
-  border-color: var(--cmp-primary);
+  background: var(--cmp-action);
+  border-color: var(--cmp-action);
   color: #fff !important;
   font-size: .8rem;
   padding: 5px 14px;
   border-radius: var(--cmp-radius-sm);
 }
 .navbar .btn-light:hover {
-  background: var(--cmp-primary-dk);
-  border-color: var(--cmp-primary-dk);
+  background: var(--cmp-action-hover);
+  border-color: var(--cmp-action-hover);
   color: #fff !important;
 }
 
@@ -1019,3 +1021,230 @@ footer .social-links a:hover { background: var(--cmp-primary); color: #fff !impo
   border-radius: 10px;
 }
 .chat-scroll::-webkit-scrollbar-thumb:hover { background: var(--cmp-muted); }
+
+/* Home e operação de parceiros */
+.home-hero {
+  background: var(--cmp-dark);
+  padding: clamp(2rem, 5vw, 4.5rem) 0;
+}
+
+.home-hero::before {
+  background: radial-gradient(circle, rgba(255, 152, 106, .23), transparent 70%);
+}
+
+.home-hero .home-title {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: clamp(1.65rem, 4.15vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.home-intro {
+  color: #d9e1ec;
+  font-size: clamp(.95rem, 1.43vw, 1.125rem);
+  max-width: 48ch;
+}
+
+.home-hero .btn-search-hero {
+  background: var(--cmp-action) !important;
+  border-color: var(--cmp-action) !important;
+  color: #fff !important;
+}
+
+.home-hero .btn-search-hero:hover {
+  background: var(--cmp-action-hover) !important;
+  border-color: var(--cmp-action-hover) !important;
+}
+
+.home-hero .search-box:focus-within {
+  outline: 3px solid #ffba96;
+  outline-offset: 3px;
+}
+
+.home-hero .search-box .form-control:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--cmp-action);
+}
+
+.home-hero .quick-filters .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 44px;
+}
+
+.home-hero .quick-filters .btn:focus-visible,
+.home-publish-link:focus-visible {
+  outline: 2px solid #ffba96;
+  outline-offset: 2px;
+}
+
+.home-publish {
+  display: flex;
+  gap: .875rem;
+  align-items: flex-start;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #42506a;
+  border-radius: var(--cmp-radius-lg);
+  background: var(--cmp-navy);
+  max-width: 25rem;
+  margin-inline: auto;
+}
+
+.home-publish p { color: #d9e1ec; }
+
+.home-publish-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--cmp-radius);
+  background: #3b2b2a;
+  color: #ffba96;
+}
+
+.home-publish-link {
+  border: 1px solid #ffba96;
+  color: #ffdbc9;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.home-publish-link:hover { background: #ffdbc9; color: var(--cmp-dark); }
+
+.home-browse-link {
+  color: #9a3518;
+  border: 1px solid #9a3518;
+}
+
+.home-browse-link:hover { color: #fff; background: #9a3518; }
+
+.home-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: #fff7ef;
+  border: 1px solid #f1ddcc;
+  border-radius: var(--cmp-radius-lg);
+}
+
+.home-empty > i { color: #9a3518; }
+
+.partner-admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .25rem;
+  max-width: 36rem;
+  padding: .25rem;
+  border: 1px solid var(--cmp-border);
+  border-radius: var(--cmp-radius);
+  background: #eef2f6;
+}
+
+.partner-admin-tabs .nav-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  min-height: 44px;
+  padding: .45rem .15rem;
+  border-radius: var(--cmp-radius-sm);
+  color: var(--cmp-slate);
+  font-size: clamp(.72rem, 2.9vw, .875rem);
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.partner-admin-tabs .nav-link.active {
+  color: #923315;
+  background: #fff;
+  box-shadow: var(--cmp-shadow-sm);
+}
+
+.partner-admin-tabs .nav-link:focus-visible {
+  outline: 2px solid #923315;
+  outline-offset: 1px;
+}
+
+.partner-admin-label { display: none; }
+
+.partner-admin-table .badge.bg-success {
+  background-color: #047857 !important;
+}
+
+@media (max-width: 767.98px) {
+  .home-publish {
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .partner-admin-table {
+    display: block;
+    margin-bottom: 0;
+  }
+
+  .partner-admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .partner-admin-table tbody { display: grid; gap: .75rem; }
+
+  .partner-admin-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .625rem .85rem;
+    padding: .85rem;
+    border: 1px solid var(--cmp-border);
+    border-radius: var(--cmp-radius);
+    background: #fff;
+  }
+
+  .partner-admin-table tbody td {
+    min-width: 0;
+    max-width: none !important;
+    padding: 0;
+    border: 0;
+    white-space: normal !important;
+    background: transparent;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+  }
+
+  .partner-admin-table td[data-campo="identidade"],
+  .partner-admin-table td[data-campo="acoes"] {
+    grid-column: 1 / -1;
+  }
+
+  .partner-admin-table td[data-campo="acoes"] {
+    padding-top: .625rem;
+    border-top: 1px solid var(--cmp-border);
+    text-align: left !important;
+  }
+
+  .partner-admin-label {
+    display: block;
+    color: var(--cmp-slate);
+    font-size: .72rem;
+    font-weight: 600;
+    margin-bottom: .2rem;
+  }
+
+  .partner-admin-table td[data-campo="acoes"] .partner-admin-value {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+  }
+
+  .partner-admin-table td[data-campo="acoes"] .btn { min-height: 40px; }
+}
