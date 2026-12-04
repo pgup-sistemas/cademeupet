@@ -23,16 +23,29 @@ function __adminNavActive(string $path, string $uri): string {
 }
 ?>
 <!-- Admin Sidebar -->
-<div id="adminSidebar" class="admin-nav admin-sidebar-wrap py-3 d-none d-lg-flex flex-column">
+<div class="painel-menu-mobile d-lg-none">
+    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#adminSidebar" aria-controls="adminSidebar">
+        <i class="fa-solid fa-bars me-2" aria-hidden="true"></i>Administração
+    </button>
+</div>
 
-    <div class="admin-sidebar-header mb-2">
+<div id="adminSidebar" class="offcanvas-lg offcanvas-start admin-nav admin-sidebar-wrap py-3 flex-column"
+     tabindex="-1" aria-labelledby="adminSidebarTitle">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5 text-white mb-0" id="adminSidebarTitle">Administração</h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                data-bs-target="#adminSidebar" aria-label="Fechar menu"></button>
+    </div>
+
+    <div class="admin-sidebar-header mb-2 d-none d-lg-flex">
         <span class="admin-sidebar-title">Admin</span>
-        <button class="admin-sidebar-toggle" id="sidebarToggle" title="Recolher menu" aria-label="Recolher menu">
+        <button type="button" class="admin-sidebar-toggle" id="sidebarToggle" aria-expanded="true" title="Recolher menu" aria-label="Recolher menu">
             <i class="fa-solid fa-angles-left" id="sidebarToggleIcon"></i>
         </button>
     </div>
 
-    <nav class="nav flex-column px-2 gap-1 flex-grow-1">
+    <nav class="nav flex-column px-2 gap-1 flex-grow-1 painel-menu-links" aria-label="Administração">
 
         <a class="nav-link <?php echo __adminNavActive(parse_url(BASE_URL, PHP_URL_PATH).'/admin', $__uri); ?>"
            href="<?php echo BASE_URL; ?>/admin"
@@ -126,6 +139,7 @@ function __adminNavActive(string $path, string $uri): string {
     if (!sidebar || !toggle) return;
 
     function apply(collapsed) {
+        toggle.setAttribute('aria-expanded', String(!collapsed));
         if (collapsed) {
             sidebar.classList.add('collapsed');
             icon.className  = 'fa-solid fa-angles-right';

@@ -772,6 +772,57 @@ a:hover { color: var(--cmp-primary-dk); }
   margin: .5rem .25rem;
 }
 
+/* Menus dos painéis reutilizam os links do desktop em uma gaveta móvel. */
+.admin-sidebar-wrap.offcanvas-lg {
+  background-color: var(--cmp-dark) !important;
+}
+
+@media (min-width: 992px) {
+  .admin-sidebar-wrap.offcanvas-lg {
+    display: flex;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .admin-layout {
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .painel-menu-mobile {
+    padding: .875rem 1rem 0;
+  }
+
+  .painel-menu-mobile .btn,
+  .painel-menu-links .nav-link {
+    min-height: 44px;
+  }
+
+  .admin-sidebar-wrap.offcanvas-lg,
+  .admin-sidebar-wrap.offcanvas-lg.collapsed {
+    --bs-offcanvas-width: min(20rem, 90vw);
+    position: fixed;
+    min-width: 0;
+  }
+
+  .admin-sidebar-wrap .painel-menu-links {
+    min-height: 0;
+    flex-wrap: nowrap;
+    overflow-y: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .admin-sidebar-wrap.collapsed .nav-link .nav-label {
+    opacity: 1;
+    max-width: none;
+    pointer-events: auto;
+  }
+
+  .admin-sidebar-wrap.collapsed .mod-badge {
+    position: static;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════
    KPI CARDS (ADMIN)
    ═══════════════════════════════════════════════════════════ */
@@ -796,6 +847,20 @@ a:hover { color: var(--cmp-primary-dk); }
 /* ═══════════════════════════════════════════════════════════
    FOOTER
    ═══════════════════════════════════════════════════════════ */
+.cookie-banner {
+  width: 100%;
+  max-width: 100%;
+  max-height: 65dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 1035;
+}
+
+.cookie-banner .btn {
+  min-height: 44px;
+}
+
 footer, .footer {
   background: var(--cmp-dark) !important;
   color: rgba(255,255,255,.65);

@@ -91,7 +91,7 @@
                 <div class="col-lg-4 col-md-6">
                     <h6 class="mb-3 text-white-50 text-uppercase" style="font-size:.7rem;letter-spacing:.08em;">Legal &amp; Contato</h6>
                     <div class="row g-0">
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <ul class="list-unstyled mb-0">
                                 <li class="mb-2">
                                     <a href="<?php echo BASE_URL; ?>/politica-privacidade" class="text-light-gray text-decoration-none small">Privacidade</a>
@@ -110,9 +110,9 @@
                                 </li>
                             </ul>
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <ul class="list-unstyled mb-0 text-light-gray small">
-                                <li class="mb-2"><i class="bi bi-envelope me-1 opacity-75"></i> suporte@cademeupet.com.br</li>
+                                <li class="mb-2"><i class="bi bi-envelope me-1 opacity-75" aria-hidden="true"></i> <a class="text-break" href="mailto:suporte@cademeupet.com.br">suporte@cademeupet.com.br</a></li>
                                 <li class="mb-2"><i class="bi bi-whatsapp me-1 opacity-75"></i> (69) 99388-2222</li>
                                 <li class="mb-2"><i class="bi bi-clock me-1 opacity-75"></i> Seg–Sex, 9h–18h</li>
                             </ul>
@@ -196,8 +196,8 @@
 
     <!-- Banner de Consentimento de Cookies (LGPD) -->
     <div id="cookie-banner"
-         class="position-fixed bottom-0 start-0 end-0 bg-dark text-white shadow-lg"
-         style="z-index:1055;display:none;">
+         class="cookie-banner position-fixed bottom-0 start-0 end-0 bg-dark text-white shadow-lg"
+         role="region" aria-label="Preferências de cookies" hidden>
         <div class="container py-3">
             <div class="row align-items-center g-3">
                 <div class="col-lg-8">
@@ -209,11 +209,11 @@
                         e nossa <a href="<?php echo BASE_URL; ?>/politica-privacidade" class="text-warning">Política de Privacidade</a>.
                     </p>
                 </div>
-                <div class="col-lg-4 d-flex gap-2 justify-content-lg-end">
-                    <button id="btn-cookie-recusar" class="btn btn-outline-light btn-sm">
+                <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <button type="button" id="btn-cookie-recusar" class="btn btn-outline-light btn-sm">
                         Somente essenciais
                     </button>
-                    <button id="btn-cookie-aceitar" class="btn btn-warning btn-sm fw-semibold text-dark">
+                    <button type="button" id="btn-cookie-aceitar" class="btn btn-warning btn-sm fw-semibold text-dark">
                         <i class="fa-solid fa-check me-1"></i>Aceitar todos
                     </button>
                 </div>
@@ -255,16 +255,26 @@
     (function () {
         var banner = document.getElementById('cookie-banner');
         if (!banner) return;
-        if (!localStorage.getItem('cookie_consent')) {
-            banner.style.display = 'block';
+        try {
+            banner.hidden = Boolean(localStorage.getItem('cookie_consent'));
+        } catch {
+            banner.hidden = false;
         }
+
+        function salvarConsentimento(preferencia) {
+            try {
+                localStorage.setItem('cookie_consent', preferencia);
+            } catch {
+                // O visitante pode fechar o aviso mesmo quando o armazenamento está bloqueado.
+            }
+            banner.hidden = true;
+        }
+
         document.getElementById('btn-cookie-aceitar').addEventListener('click', function () {
-            localStorage.setItem('cookie_consent', 'all');
-            banner.style.display = 'none';
+            salvarConsentimento('all');
         });
         document.getElementById('btn-cookie-recusar').addEventListener('click', function () {
-            localStorage.setItem('cookie_consent', 'essential');
-            banner.style.display = 'none';
+            salvarConsentimento('essential');
         });
     })();
     </script>

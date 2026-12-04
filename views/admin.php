@@ -31,15 +31,6 @@ include __DIR__ . '/../includes/header.php';
     <!-- Conteúdo -->
     <div class="admin-main py-4 px-4">
 
-            <!-- Topbar mobile -->
-            <div class="d-flex d-lg-none align-items-center gap-2 mb-4 flex-wrap">
-                <a href="<?php echo BASE_URL; ?>/admin/usuarios"    class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-users"></i></a>
-                <a href="<?php echo BASE_URL; ?>/admin/anuncios"    class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-list"></i></a>
-                <a href="<?php echo BASE_URL; ?>/admin/moderacao"   class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-shield-halved"></i></a>
-                <a href="<?php echo BASE_URL; ?>/admin/financeiro"  class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-chart-line"></i></a>
-                <a href="<?php echo BASE_URL; ?>/admin/config"      class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-gear"></i></a>
-            </div>
-
             <?php include __DIR__ . '/../includes/admin-breadcrumb.php'; ?>
 
             <h1 class="h4 fw-bold mb-4">Dashboard</h1>

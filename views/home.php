@@ -24,21 +24,24 @@ include __DIR__ . '/../includes/header.php';
                 <p class="lead mb-4">
                     Do reencontro de pets perdidos à adoção responsável e ao Pet Love para cruzamento,
                     além de parceiros de confiança para cuidar do seu animal — o Cadê Meu Pet? conecta
-                    tutores em todo o Brasil. Juntos, já promovemos <?php echo number_format($totalConexoes); ?> conexões entre pets e famílias.
+                    tutores em todo o Brasil.
+                    <?php if ($totalConexoes > 0): ?>
+                        Juntos, já promovemos <?php echo number_format($totalConexoes, 0, ',', '.'); ?>
+                        <?php echo $totalConexoes === 1 ? 'conexão' : 'conexões'; ?> entre pets e famílias.
+                    <?php endif; ?>
                 </p>
                 
                 <!-- Busca Rápida -->
                 <div class="search-box mb-4">
                     <form action="<?php echo BASE_URL; ?>/busca" method="GET">
                         <div class="input-group input-group-lg">
-                            <span class="input-group-text" id="quick-search-addon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <span class="input-group-text" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
                             <input type="text" 
                                    name="q" 
                                    class="form-control" 
-                                   placeholder="Busque por raça, cor, bairro... Ex: labrador preto"
+                                   placeholder="Raça, cor ou bairro"
                                    id="quick-search"
-                                   aria-label="Busca rápida"
-                                   aria-describedby="quick-search-addon">
+                                   aria-label="Buscar por raça, cor ou bairro">
                             <button type="submit" class="btn btn-primary btn-search-hero">
                                 Buscar
                             </button>

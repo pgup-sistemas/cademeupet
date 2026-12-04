@@ -26,16 +26,29 @@ if (!function_exists('__adminNavActive')) {
 }
 ?>
 <!-- Sidebar do Parceiro -->
-<div id="parceiroSidebar" class="admin-nav admin-sidebar-wrap py-3 d-none d-lg-flex flex-column">
+<div class="painel-menu-mobile d-lg-none">
+    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#parceiroSidebar" aria-controls="parceiroSidebar">
+        <i class="fa-solid fa-bars me-2" aria-hidden="true"></i>Área do parceiro
+    </button>
+</div>
 
-    <div class="admin-sidebar-header mb-2">
+<div id="parceiroSidebar" class="offcanvas-lg offcanvas-start admin-nav admin-sidebar-wrap py-3 flex-column"
+     tabindex="-1" aria-labelledby="parceiroSidebarTitle">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5 text-white mb-0" id="parceiroSidebarTitle">Área do parceiro</h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                data-bs-target="#parceiroSidebar" aria-label="Fechar menu"></button>
+    </div>
+
+    <div class="admin-sidebar-header mb-2 d-none d-lg-flex">
         <span class="admin-sidebar-title">Parceiro</span>
-        <button class="admin-sidebar-toggle" id="parceiroSidebarToggle" title="Recolher menu" aria-label="Recolher menu">
+        <button type="button" class="admin-sidebar-toggle" id="parceiroSidebarToggle" aria-expanded="true" title="Recolher menu" aria-label="Recolher menu">
             <i class="fa-solid fa-angles-left" id="parceiroSidebarToggleIcon"></i>
         </button>
     </div>
 
-    <nav class="nav flex-column px-2 gap-1 flex-grow-1">
+    <nav class="nav flex-column px-2 gap-1 flex-grow-1 painel-menu-links" aria-label="Área do parceiro">
 
         <div class="nav-label px-2 small text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.05em;">Empresa</div>
 
@@ -122,6 +135,7 @@ if (!function_exists('__adminNavActive')) {
     if (!sidebar || !toggle) return;
 
     function apply(collapsed) {
+        toggle.setAttribute('aria-expanded', String(!collapsed));
         if (collapsed) {
             sidebar.classList.add('collapsed');
             icon.className = 'fa-solid fa-angles-right';
